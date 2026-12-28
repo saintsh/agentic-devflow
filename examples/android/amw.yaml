@@ -1,0 +1,9 @@
+name: Android counter
+steps:
+  - name: Unit tests
+    run: [gradle, --console=plain, ":app:testDebugUnitTest"]
+  - name: Assemble APK
+    run: [gradle, --console=plain, ":app:assembleDebug"]
+  - name: Tap the counter
+    run: [node, smoke.mjs]
+    timeout: 90

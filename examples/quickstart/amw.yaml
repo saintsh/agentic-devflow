@@ -1,0 +1,6 @@
+name: Mobile deep links
+steps:
+  - name: Check syntax
+    run: [node, --check, links.mjs]
+  - name: Test product routes
+    run: [node, --test, links.test.mjs]
