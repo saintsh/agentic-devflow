@@ -20,6 +20,10 @@ local.properties
 # Local Workbench inputs and exports
 report.json
 amw-handoff*.md
+amw-feedback*.json
+amw-retest*.json
+amw-pilot*.json
+amw-pilot*.csv
 *.sqlite*
 *.ipa
 *.hap

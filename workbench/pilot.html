@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Agentic DevFlow · Team pilot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="pilot.css">
+</head>
+<body>
+  <header><div class="wrap bar"><b><img src="mark.svg" alt="" width="32" height="32">DevFlow <span id="brand"></span></b>
+    <button id="lang"></button><button id="save"></button></div></header>
+  <main class="wrap">
+    <div id="body"></div>
+    <input id="files" type="file" accept=".json,application/json" multiple hidden>
+    <p id="message" role="alert" hidden></p>
+  </main>
+  <script type="module" src="pilot-view.mjs"></script>
+</body>
+</html>

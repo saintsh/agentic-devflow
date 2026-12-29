@@ -1,76 +1,91 @@
 # Agentic DevFlow
 
 [![CI](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml)
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Web & API](examples/quickstart) · [Android](examples/android/README.md) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Use your own project](#use-your-own-project) · [Preview notes](docs/preview.md) · [Apache-2.0](LICENSE)
 
-**The coding agent says it fixed the bug. Did the failing test pass this time?**
+**Run your project's checks again after a fix and show QA exactly what passed.**
 
-Agentic DevFlow runs your project's build and test commands locally. Define the checks once in YAML. If a check fails, you can ask Codex for one fix and DevFlow will rerun the workflow from the start. The Workbench links the failure to its retest and exports a Markdown checklist for your team.
+Agentic DevFlow runs local build and test commands from YAML. It can ask Codex for one repair, rerun the checks and compare the results. The optional Workbench ties review notes to a specific file, so a replacement build starts with fresh QA and design decisions.
 
-**Source preview** · macOS and Linux · Node.js 22+ · No model account or device SDK needed for the quick start
-
-Already using AMW? Keep your `amw` command, `amw.yaml` and `.amw/` reports. You can [update your Git remote](#existing-checkouts) in place.
+**v0.2.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · No model account or device SDK needed for the demo
 
 ## Quick start
 
-From the repository root, run the [storefront example](examples/quickstart/amw.yaml). Both checks run in Node.js without a live service.
+From the root of this source checkout or extracted archive, run the [retest demo](examples/retest/demo.mjs).
 
 ```sh
 npm ci
-npm run demo
+npm run demo:retest
+```
+
+Open the `Workbench.html` path printed by the last command in a Chromium browser. The demo uses a disposable Git project.
+
+1. **Build #101** passes the syntax and full-cart checks. Simulated QA finds that an empty cart goes to checkout.
+2. **Build #102** includes a known fix and a new regression test. DevFlow runs both original checks, the new test and a file identity check.
+3. Select **Empty cart regression** to inspect the result, then **Build review** to see what still needs a human decision.
+
+![DevFlow Workbench showing the simulated QA return, the replacement build and the passing empty-cart regression](docs/retest.png)
+
+### Try another workflow
+
+After `npm ci`, choose the path that fits your project.
+
+| Goal | Command | What to look for |
+| --- | --- | --- |
+| Check [Web and API behavior](examples/quickstart) | `npm run demo` | Web and app links resolve to the same product. The API returns product data or HTTP 404. Both tests run locally. |
+| Inspect that run | `npm run workbench -- --latest-demo` | Open the printed local URL. Stop the server with Ctrl+C. |
+| See a predictable failure | `npm run demo:failure` | The empty-cart check deliberately exits with code 1. |
+| Watch an automatic retry | `npm run demo:repair` | A stand-in edits a disposable copy. The CLI reruns all checks. No model is used. |
+| Explore the [recorded retry](docs/workbench.png) | `npm run workbench` | Select the failed check, then **Retest** to jump to its second attempt. |
+
+## From a code change to a reviewed build
+
+| Team question | What DevFlow does |
+| --- | --- |
+| Did the fix pass the failing test? | Links the failure to the matching retry. A repair command alone cannot produce a passing retest. |
+| Can QA reproduce the handoff? | Exports a Markdown checklist with numbered steps, timings and exit codes. It omits names, logs, paths and screenshots. |
+| Is this the file we tested? | [Build review](docs/build-review.md) records Git state, ticket, platform, build number and file digest. Reviewers can compare their file locally. |
+| What did QA or design send back? | [Retest requests](docs/retest.md) include returned observations and the original check list. The CLI checks for missing steps and rejects a replacement with identical bytes. |
+| How much time does handoff take? | [Team pilot](docs/team-pilot.md) compares recorded hands-on minutes across two rounds with a comparable baseline. Waiting and setup are separate. |
+
+### Try build review without an Android SDK
+
+In a Git checkout with a commit, use the example source file as the artifact.
+
+```sh
+node dist/cli.js run -f examples/quickstart/amw.yaml \
+  --ticket LINKS-42 --platform web --build 101 --artifact links.mjs
 npm run workbench -- --latest-demo
 ```
 
-Look for `AMW  PASS · Product links and API`. Open the local URL printed by the last command to see the results, durations and exit codes. Stop the viewer with Ctrl+C. The CLI works independently.
+In **Build review → Compare file**, select `examples/quickstart/links.mjs`. Start a local review, record a return and choose **Export retest request**. On the replacement, QA and design review again. The file digest checks bytes. Human identity, device coverage and release approval still need independent confirmation.
 
-| Check | What it verifies |
-| --- | --- |
-| [Product routes](examples/quickstart/links.test.mjs) | A web URL and an app deep link open the same product. Unrecognized links are ignored. |
-| [Product API](examples/quickstart/products.test.mjs) | The handler returns the requested product or HTTP 404 for a missing product. |
+Reviewers can work offline without Node.js. Generate `dist/AMW-Workbench.html` with `npm run workbench:offline`. Send the viewer and selected report privately. Offline decisions live only in the tab, so export them before closing it. [Review and exchange feedback](docs/build-review.md).
 
-### Follow a failure through a retry
+### Android preflight
 
-Run `npm run workbench` without arguments for the example below. Select **Redirect an empty cart** in attempt 01, then **Retest** to jump to the corresponding result in attempt 02. The screenshot shows a recorded simulation with a test double.
+A counter can respond to taps while its button overlaps the navigation bar. The [Android workflow](docs/preflight.md) exercises center and lower-edge taps, rotation and two system bar margins. It compares the installed APK with the proposed handoff file.
 
-![Agentic DevFlow Workbench showing the failed empty cart check, the simulated repair and the successful retest](docs/workbench.png)
+Follow the [Android setup](examples/android/README.md) first. Replace the serial with a dedicated, unlocked API 36 emulator using English and gesture navigation. The example replaces the sample app and temporarily changes display settings.
 
-| Try it | Expected result |
-| --- | --- |
-| `npm run demo:failure` | The empty cart check fails on purpose. The CLI exits with code 1. |
-| `npm run demo:repair` | A stand-in edits a disposable copy of the [example](examples/replay). The CLI reruns every check. No AI service is called. |
-| `npm run workbench -- path/to/report.json` | Opens a snapshot of the report you specify. Use the path printed by the CLI. |
-
-## From a coding session to QA
-
-| Common handoff question | What DevFlow records |
-| --- | --- |
-| Which commands did the developer run? | The [workflow](examples/quickstart/amw.yaml) lists the commands. Each run records the order, duration and outcome of each step. |
-| Did the failing check run again? | The viewer links matching checks across attempts. A successful repair command alone cannot earn a passing retry. |
-| What can I share? | **Export handoff** previews a Markdown checklist with numbered steps, statuses, durations and exit codes. It omits names, logs, paths and screenshots. |
-| What needs another review after a build change? | In **Review demo**, approve the QA and design tickets, then take the engineering ticket and deliver a replacement build. Earlier approvals stay in history and the new build requires review. |
-
-The review exercise uses sample data in memory, separate from your reports. **A passing run does not establish build identity, device coverage or human approval.** These require separate evidence.
-
-## A bug that unit tests can miss
-
-<img src="docs/android-counter.png" align="right" width="124" alt="The Android emulator displays 1 tap">
-
-The [Android sample](examples/android) has a counter button. Calling the increment method twice in the click listener still lets the counter unit tests and APK build pass.
-
-DevFlow installs the debug APK on a dedicated emulator, taps **Add one** once and expects **1 tap**. A double increment fails this last step. [Reproduce the interaction](examples/android/README.md) or [inspect the checks](examples/android/amw.yaml).
-
-<br clear="right">
+```sh
+ANDROID_SERIAL=emulator-5554 npm run preflight:android -- \
+  --ticket TAP-43 --platform android --build 203 \
+  --artifact app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## Use your own project
 
-Run `npm link` in this checkout to put `amw` on your PATH. In a trusted project, pick a starter or write your own `amw.yaml`. Initialization never overwrites an existing file.
+Run `npm link` in this checkout to put `amw` on your PATH. From a trusted project, choose a starter and inspect the plan before running it. Initialization preserves existing files.
 
-| Starter | What it writes |
-| --- | --- |
-| `amw init --template node` | Run the project's `npm test` script. |
-| `amw init --template android` or `amw init` | Run Gradle unit tests and assemble the debug APK. |
+```sh
+amw --version
+amw init --template node
+amw plan
+amw run
+```
 
-For example, a project with test and build scripts can run both in order.
+The Node.js starter runs `npm test`. For Gradle unit tests and a debug APK, use `amw init --template android` or `amw init`. You can also write your own `amw.yaml`.
 
 ```yaml
 name: Check and build
@@ -81,27 +96,20 @@ steps:
     run: ["npm", "run", "build"]
 ```
 
-| Command | Behavior |
-| --- | --- |
-| `amw plan` | Validate the workflow and preview the commands. |
-| `amw run` | Run checks in order, stopping on the first failure. |
-| `amw run --task "Handle a failed refresh"` | Ask Codex to edit the project before running the checks. |
-| `amw run --repair` | On a nonzero check exit, request one repair and restart the checks from step one. |
-
-Use `-f path/to/amw.yaml` for a different file. Each `run` is an argument array with the executable first. Commands run from the workflow directory. Step names must be unique. Timeouts default to 600 seconds and accept 1–86400. The CLI exits with 0 for success, 1 for a failed run or 2 for input or setup errors.
+Use `-f path/to/amw.yaml` to select another file. Commands and build artifact paths are relative to its directory. [CLI options, compatibility and limits](docs/preview.md).
 
 ## Review before running
 
-- Each run creates `.amw/runs/<run>/` beside the YAML file. Steps can save evidence in `AMW_RUN_DIR`. Use **Open report** or drop a `report.json` into the viewer. It accepts up to 1 MiB and 2,000 entries, reads no linked logs and executes no commands. Use `AMW_PORT=0 npm run workbench` for a free port.
-- Checks inherit your permissions and environment. Use trusted workflows and keep credentials and release commands out of them. Review logs and screenshots before sharing.
-- Only explicit `--task` or `--repair` flags invoke Codex. They can be combined and require an authenticated Codex CLI. Codex can edit files and send project context, including up to 4,000 trailing characters of failed output, to a model service. Review the diff and tests. Timeouts, cancellations and missing executables stop the run without triggering repair.
+- Commands inherit local permissions and environment variables. Inspect workflows, scripts and dependencies. Keep credentials and release commands separate.
+- The default run stops at the first failed step. `--task`, `--repair` and `--fix-feedback` can invoke Codex, edit files and send project context to a model service. Inspect all input and review the resulting diff.
+- Run files live in `.amw/runs/` next to the YAML. Reports, screenshots, feedback and offline pages can contain private information. [Data handling](SECURITY.md#workbench-boundaries).
 
 ## Existing checkouts
 
-If your HTTPS remote is named `origin`, point it to the new repository URL. Your local directory can keep its name.
+The former AMW command `amw`, configuration `amw.yaml`, environment variables and existing reports remain compatible. If your HTTPS remote is named `origin`, update it in place.
 
 ```sh
 git remote set-url origin https://github.com/saintsh/agentic-devflow.git
 ```
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Preview notes](docs/preview.md)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Preview notes](docs/preview.md)

@@ -137,3 +137,87 @@ test('agent errors stop the workflow', t => {
   assert.equal(p.invoke('run', '--task', 'add a button').status, 1);
   assert.deepEqual(p.report().entries.map(e => e.code), [42]);
 });
+
+const gateStep = { name: 'Preflight', run: ['node', 'probe.cjs'], gate: ['qa.tap', 'design.title'] };
+const probe = `const fs = require('node:fs');
+const dir = process.env.AMW_GATE_DIR;
+const fixed = fs.existsSync('fixed');
+const info = { format: 'amw.gate.v1', checks: [
+  { id: 'design.title', status: fixed ? 'passed' : 'failed', detail: fixed ? '9 px' : '-33 px' },
+  { id: 'qa.tap', status: 'passed', detail: 'private passing measurement', extra: 'ignored field' },
+] };
+console.log('raw diagnostic data');
+process.exitCode = fixed ? 0 : 1;
+`;
+const writeProbe = `fs.writeFileSync(dir + '/result.json', JSON.stringify(info));`;
+
+test('a gate must be last and declare distinct QA or design rules', t => {
+  const p = project(t);
+  for (const gate of [[], ['qa.'], ['qa.tap', 'qa.tap'], ['release.send'], 'qa.tap',
+    Array.from({ length: 33 }, (_, i) => 'qa.rule' + i)]) {
+    p.write('amw.yaml', JSON.stringify({ name: 'Sample', steps: [{ ...gateStep, gate }] }));
+    assert.equal(p.invoke('plan').status, 2);
+  }
+  p.write('amw.yaml', JSON.stringify({ name: 'Sample', steps: [gateStep, ok] }));
+  assert.equal(p.invoke('run').status, 2);
+  assert.ok(!existsSync(p.file('.amw')));
+});
+
+test('repair receives only failures, replays the whole workflow and preserves both gate folders', t => {
+  const p = project(t, [ok, gateStep]);
+  p.write('probe.cjs', probe + writeProbe);
+  p.write('codex', `#!/usr/bin/env node
+const fs = require('node:fs');
+fs.writeFileSync('request', fs.readFileSync(0));
+fs.writeFileSync('fixed', 'yes');`);
+  assert.match(p.invoke('plan').stdout, /qa\.tap, design\.title/);
+  const run = p.invoke('run', '--repair');
+  assert.equal(run.status, 0, run.stderr);
+  const entries = p.report().entries;
+  assert.deepEqual(entries.map(e => [e.name, e.attempt]), [
+    ['ok', 1], ['Preflight', 1], ['Codex repair', 1], ['ok', 2], ['Preflight', 2],
+  ]);
+  assert.deepEqual(entries[1].gate.checks.map(c => c.status), ['passed', 'failed']);
+  assert.equal(entries[4].gate.checks[1].detail, '9 px');
+  assert.doesNotMatch(JSON.stringify(entries), /ignored field/);
+  const prompt = readFileSync(p.file('request'), 'utf8');
+  assert.match(prompt, /design.title.*-33 px/);
+  assert.doesNotMatch(prompt, /qa\.tap|private passing|raw diagnostic/);
+  const folder = join(p.file('.amw/runs'), readdirSync(p.file('.amw/runs'))[0]);
+  assert.match(readFileSync(join(folder, 'gate-1/result.json'), 'utf8'), /-33 px/);
+  assert.match(readFileSync(join(folder, 'gate-2/result.json'), 'utf8'), /9 px/);
+});
+
+test('no automatic edits for a setup failure, missing output, inconsistent results or invalid evidence', t => {
+  const setup = project(t, [fail, gateStep]);
+  assert.equal(setup.invoke('run', '--repair').status, 1);
+  assert.equal(setup.report().entries.length, 1);
+  for (const [body, why] of [
+    ['process.exit(2)', 'command'], ['process.exit(0)', 'evidence'],
+    ['process.exitCode = 0;', 'evidence'], ['info.checks.pop();', 'evidence'],
+    ['info.checks[1].id = "design.title";', 'evidence'], ['info.checks[0].detail = "a".repeat(241);', 'evidence'],
+    ['info.checks[1].status = "skip";', 'evidence'], ['info.format = "old";', 'evidence'],
+    ['info.sha256 = 4;', 'evidence'], ['info.extra = "x".repeat(65536);', 'evidence'],
+    ['fs.symlinkSync("bad", dir + "/result.json"); process.exit(1);', 'evidence'],
+  ]) {
+    const p = project(t, [gateStep]);
+    p.write('probe.cjs', probe + body + '\n' + writeProbe);
+    assert.equal(p.invoke('run', '--repair').status, 1, body);
+    const { entries } = p.report();
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].status, 'error');
+    assert.equal(entries[0].gate.error, why);
+  }
+});
+
+test('an unsuccessful repair cannot reuse an old gate report or retry twice', t => {
+  for (const skip of [true, false]) {
+    const p = project(t, [gateStep]);
+    p.write('probe.cjs', probe + (skip ? 'if(dir.endsWith("gate-1"))' : '') + writeProbe);
+    p.write('codex', '#!/usr/bin/env node\nrequire("node:fs").readFileSync(0);');
+    assert.equal(p.invoke('run', '--repair').status, 1);
+    const entries = p.report().entries;
+    assert.deepEqual(entries.map(e => e.kind), ['check', 'repair', 'check']);
+    assert.equal(entries[2].status, skip ? 'error' : 'failed');
+  }
+});
