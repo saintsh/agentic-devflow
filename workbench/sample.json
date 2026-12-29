@@ -1,0 +1,63 @@
+{
+  "workflow": "Checkout links · simulation",
+  "startedAt": "2026-12-29T08:09:15.282Z",
+  "status": "passed",
+  "entries": [
+    {
+      "kind": "check",
+      "name": "Check syntax",
+      "attempt": 1,
+      "status": "passed",
+      "code": 0,
+      "durationMs": 56
+    },
+    {
+      "kind": "check",
+      "name": "Open a full cart",
+      "attempt": 1,
+      "status": "passed",
+      "code": 0,
+      "durationMs": 155
+    },
+    {
+      "kind": "check",
+      "name": "Redirect an empty cart",
+      "attempt": 1,
+      "status": "failed",
+      "code": 1,
+      "durationMs": 151
+    },
+    {
+      "kind": "repair",
+      "name": "Codex repair",
+      "attempt": 1,
+      "status": "passed",
+      "code": 0,
+      "durationMs": 348
+    },
+    {
+      "kind": "check",
+      "name": "Check syntax",
+      "attempt": 2,
+      "status": "passed",
+      "code": 0,
+      "durationMs": 51
+    },
+    {
+      "kind": "check",
+      "name": "Open a full cart",
+      "attempt": 2,
+      "status": "passed",
+      "code": 0,
+      "durationMs": 141
+    },
+    {
+      "kind": "check",
+      "name": "Redirect an empty cart",
+      "attempt": 2,
+      "status": "passed",
+      "code": 0,
+      "durationMs": 134
+    }
+  ]
+}

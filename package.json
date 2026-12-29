@@ -1,6 +1,6 @@
 {
   "name": "agentic-mobile-workflow",
-  "version": "0.1.0-dev.0",
+  "version": "0.1.0-preview.1",
   "description": "Run mobile build and test workflows with optional Codex repairs and local evidence.",
   "license": "Apache-2.0",
   "repository": {
@@ -16,7 +16,10 @@
     "prepare": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
     "demo": "node dist/cli.js run --file examples/quickstart/amw.yaml",
-    "amw": "node dist/cli.js"
+    "amw": "node dist/cli.js",
+    "demo:failure": "node dist/cli.js run -f examples/replay/amw.yaml",
+    "demo:repair": "node examples/replay/replay.mjs",
+    "workbench": "node workbench/server.mjs"
   },
   "dependencies": {
     "yaml": "2.9.1"
