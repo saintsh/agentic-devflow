@@ -1,40 +1,62 @@
 # Agentic Mobile Workflow (AMW)
 
 [![CI](https://github.com/saintsh/agentic-mobile-workflow/actions/workflows/ci.yml/badge.svg)](https://github.com/saintsh/agentic-mobile-workflow/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-2456ae)](LICENSE)
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Android example](examples/android/README.md) · [Roadmap](ROADMAP.md) · [Apache-2.0](LICENSE)
 
-**Give a coding agent a mobile task and check the result on a device.** AMW runs a sequence of commands you define in YAML. You can ask Codex to implement a change or repair a failed check once. The check results determine whether the run passes.
+**Run mobile checks locally. See what failed and whether the same check passed after a fix.**
 
-<img src="docs/android-counter.png" align="right" width="148" alt="Android emulator after a successful tap, showing 1 tap">
+AMW runs build and test commands from a YAML file. You can ask Codex to implement a task or repair one failed check. The optional Workbench shows each attempt side by side with its result and prepares a Markdown handoff for QA.
 
-## See a tap that a unit test can miss
+**Source preview** · macOS and Linux · Node.js 22+ · No model account or Android SDK needed for the quick start
 
-The [Android example](examples/android) checks a small counter. Suppose its button calls the increment method twice. The counter's unit tests still pass. Gradle still produces an APK.
+## Quick start
 
-AMW installs the APK on an emulator, finds **Add one**, taps it and checks for **1 tap**. A double increment fails the workflow. With `--repair`, AMW can ask Codex to fix the bug and run all three checks again.
+From a checkout of this repository, run these commands.
 
-[Run the Android example](examples/android/README.md) · [Inspect its checks](examples/android/amw.yaml)
+```sh
+npm ci
+npm run demo
+npm run workbench -- --latest-demo
+```
+
+Look for `AMW  PASS · Mobile deep links`. Open the local URL printed by the last command. You'll see the two checks you just ran, with their durations and exit codes. Stop the server with Ctrl+C. The CLI works independently.
+
+### Follow a failure through a retry
+
+Run `npm run workbench` without arguments for the example below. Select **Redirect an empty cart** in attempt 01, then **Retest** to jump to the corresponding result in attempt 02. The screenshot shows a recorded simulation with a test double.
+
+![AMW Workbench showing the failed empty cart check, the simulated repair and the successful retest](docs/workbench.png)
+
+| Try it | Expected result |
+| --- | --- |
+| `npm run demo:failure` | The empty cart check fails on purpose. The CLI exits with code 1. |
+| `npm run demo:repair` | A stand-in edits a disposable copy of the [example](examples/replay). The CLI reruns every check. No AI service is called. |
+| `npm run workbench -- path/to/report.json` | Opens a snapshot of the report you specify. Use the path printed by the CLI. |
+
+## From a coding session to QA
+
+| Common handoff question | What AMW records |
+| --- | --- |
+| Which commands did the developer run? | The [workflow](examples/quickstart/amw.yaml) lists the commands. Each run records the order, duration and outcome of each step. |
+| Did the failing check run again? | The viewer links matching checks across attempts. A successful repair command alone cannot earn a passing retry. |
+| What can I share? | **Export handoff** previews a Markdown checklist with numbered steps, statuses, durations and exit codes. It omits names, logs, paths and screenshots. |
+| What needs another review after a build change? | In **Review demo**, approve the QA and design tickets, then take the engineering ticket and deliver a replacement build. Earlier approvals stay in history and the new build requires review. |
+
+The review exercise uses sample data in memory, separate from your reports. **A passing run does not establish build identity, device coverage or human approval.** These require separate evidence.
+
+## A bug that unit tests can miss
+
+<img src="docs/android-counter.png" align="right" width="124" alt="The Android emulator displays 1 tap">
+
+The [Android sample](examples/android) has a counter button. Calling the increment method twice in the click listener still lets the counter unit tests and APK build pass.
+
+AMW installs the debug APK on a dedicated emulator, taps **Add one** once and expects **1 tap**. A double increment fails this last step. [Reproduce the interaction](examples/android/README.md) or [inspect the checks](examples/android/amw.yaml).
 
 <br clear="right">
 
-## Try the CLI without an Android SDK
-
-Use Node.js 22 or newer on macOS or Linux. This source preview runs locally. The quickstart checks a mobile deep-link handler and needs no agent account.
-
-```sh
-git clone https://github.com/saintsh/agentic-mobile-workflow.git
-cd agentic-mobile-workflow
-npm ci
-npm run amw -- plan -f examples/quickstart/amw.yaml
-npm run demo
-```
-
-The last command should print `AMW  PASS · Mobile deep links`. Open the printed report path to see the status, duration, exit code and log for each check. Each run gets its own directory under `.amw/runs/` beside the workflow.
-
 ## Use your own app
 
-After building AMW, run `npm link` from this checkout if you want an `amw` command on your PATH. Then change to your Android repository and run `amw init`. It creates an editable starter and refuses to overwrite an existing file.
+Run `npm link` in this checkout to make `amw` available on your PATH. In a trusted app repository, `amw init` creates a starter file and refuses to overwrite existing work.
 
 ```yaml
 name: Android debug
@@ -48,23 +70,17 @@ steps:
 
 | Command | Behavior |
 | --- | --- |
-| `amw plan` | Validate the whole file and print commands without executing them. |
-| `amw run` | Run checks in order. Stop on the first failure. |
-| `amw run --task "Handle a failed refresh"` | Ask Codex to edit the project, then run the checks. |
-| `amw run --repair` | On a nonzero check exit, allow one Codex repair and restart from step one. |
+| `amw plan` | Validate the workflow and preview the commands. |
+| `amw run` | Run checks in order, stopping on the first failure. |
+| `amw run --task "Handle a failed refresh"` | Ask Codex to edit the project before running the checks. |
+| `amw run --repair` | On a nonzero check exit, request one repair and restart the checks from step one. |
 
-Combine `--task` and `--repair` to use both. Agent commands need an authenticated Codex CLI on PATH and a trusted Git checkout. Timeouts, cancellations and missing executables stop the run without repair.
-
-Each `run` is an argument array with the executable first. AMW spawns it directly from the workflow directory. Step names must be unique. Timeouts are in seconds, default to 600 and range from 1 to 86400. Steps can write screenshots and other files to `AMW_RUN_DIR`. The CLI exits with 0 for success, 1 for a failed run and 2 for input or setup errors.
+Use `-f path/to/amw.yaml` for a different file. Each `run` is an argument array with the executable first. Commands run from the workflow directory. Step names must be unique. Timeouts default to 600 seconds and accept 1–86400. The CLI exits with 0 for success, 1 for a failed run or 2 for input or setup errors.
 
 ## Review before running
 
-- Only execute trusted workflows. Checks run with your user permissions and inherited environment. Keep signing and production credentials out of the environment.
-- AMW only invokes Codex with explicit agent flags. It requests workspace write access and sends task text or failure details including up to 4,000 trailing output characters. Codex may read project files and use your configured service. Review the resulting diff, including any changes to tests.
-- Use repeatable checks. A retry can execute each command twice. Keep publishing and deployment outside the workflow. Run directories may contain sensitive logs or screenshots. Review files before sharing them.
+- Each run creates `.amw/runs/<run>/` beside the YAML file. Steps can save evidence in `AMW_RUN_DIR`. Use **Open report** or drop a `report.json` into the viewer. It accepts up to 1 MiB and 2,000 entries, reads no linked logs and executes no commands. Use `AMW_PORT=0 npm run workbench` for a free port.
+- Checks inherit your permissions and environment. Use trusted workflows and keep credentials and release commands out of them. Review logs and screenshots before sharing.
+- Only explicit `--task` or `--repair` flags invoke Codex. They can be combined and require an authenticated Codex CLI. Codex can edit files and send project context, including up to 4,000 trailing characters of failed output, to a model service. Review the diff and tests. Timeouts, cancellations and missing executables stop the run without triggering repair.
 
-## Project status
-
-This preview covers local checks, an Android example and a Codex CLI adapter. CI tests the adapter with a stand-in executable, builds the sample and runs its unit tests. The emulator check runs separately. iOS templates, approval steps and production monitoring are [planned](ROADMAP.md).
-
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Apache License 2.0](LICENSE)
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Preview notes](docs/preview.md)

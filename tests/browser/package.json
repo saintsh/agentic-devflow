@@ -1,0 +1,12 @@
+{
+  "name": "amw-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browser": "playwright install --with-deps chromium --only-shell",
+    "test": "node --test smoke.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

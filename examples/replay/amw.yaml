@@ -1,0 +1,8 @@
+name: Checkout links · simulation
+steps:
+  - name: Check syntax
+    run: [node, --check, route.mjs]
+  - name: Open a full cart
+    run: [node, --test, --test-name-pattern=full, route.check.mjs]
+  - name: Redirect an empty cart
+    run: [node, --test, --test-name-pattern=empty, route.check.mjs]

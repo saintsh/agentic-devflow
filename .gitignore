@@ -16,3 +16,10 @@ local.properties
 *.aab
 *.mobileprovision
 *.p12
+
+# Local Workbench inputs and exports
+report.json
+amw-handoff*.md
+*.sqlite*
+*.ipa
+*.hap
