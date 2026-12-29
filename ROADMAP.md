@@ -1,13 +1,16 @@
 # Roadmap
 
-AMW aims to connect a mobile feature request with evidence that it works, from the first change through release monitoring.
+AMW connects a mobile change to repeatable checks. The CLI should stay usable without a running server, hosted account or monitoring provider.
 
-| Stage | What a contributor should be able to demonstrate |
-| --- | --- |
-| Source preview | Run local commands, inspect a failed step, optionally request one repair and rerun the checks. Verify an Android interaction on an emulator. |
-| Next | Run the same interaction on an iOS simulator using Xcode tools. Keep run reports comparable across platforms. |
-| Review | Associate acceptance criteria with checks and attach a redacted run summary to a pull request after approval. |
-| Release | Require human approval before invoking a project's release tooling. Show the build and commit being approved. |
-| Monitoring | Compare a candidate with a baseline using an optional read-only provider such as Caliper APM. Surface insufficient samples and link a regression to a reproducible test. |
+| Stage | What a contributor can verify | State |
+| --- | --- | --- |
+| Local checks | Plan and run YAML steps, request one optional repair, inspect the exit codes and exercise an Android button on an emulator. | Available |
+| Local Workbench | Import a run, compare attempts and export a minimal Markdown checklist. | Source preview |
+| Review exercise | Practice QA retesting, design feedback, engineering takeover and replacement builds. | In-memory simulation |
+| Build identity | Associate reports with a source revision, target platform and build identifier. Test a real return, rebuild and renewed review. | Proposed |
+| Platform coverage | Add an iOS simulator workflow using Xcode tools and a self-contained Kotlin Multiplatform example. | Proposed |
+| Verification and review | Match acceptance criteria to checks, verify independent CI evidence and attach an approved, redacted summary to a pull request. | Proposed |
+| Release | Show the commit and build awaiting human approval before invoking any project release tools. | Proposed |
+| Monitoring | Compare a candidate with a baseline using an optional read-only provider. Surface insufficient samples and link regressions to reproducible checks. | Proposed |
 
-Only the source preview is implemented. Later stages are proposals. The CLI should remain usable without a hosted AMW service or a particular monitoring provider.
+Proposals are directions for testing. The preview does not sign off builds, publish apps or send reports to GitHub.
