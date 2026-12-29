@@ -45,7 +45,7 @@ const action = (id, text, glyph, style = 'button') => `<button class="${style}" 
 function render() {
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
   $('#header').innerHTML = `<div class="bar wrap">
-    <div class="brand"><img width="34" height="34" src="mark.svg" alt="">AMW<span>Workbench</span></div>
+    <div class="brand"><img width="34" height="34" src="mark.svg" alt=""><strong>Agentic DevFlow</strong><span>Workbench</span></div>
     <nav>
       <button data-action="run" aria-pressed="${view === 'run'}">${icon('flow')}${t('Run report', '运行报告')}</button>
       <button data-action="review" aria-pressed="${view === 'review'}">${icon('group')}${t('Review demo', '协作演示')}</button>
@@ -94,8 +94,8 @@ function runView() {
         <section class="panel scope">
           <h2>${icon('layers')}${t('Verification scope', '验证范围')}</h2>
           <p>${replay ? t('This example uses a test double. No model or device was used.', '示例使用测试替身，未调用模型或连接设备。') :
-            t('This snapshot reports local checks. Build identity and device results require separate verification.', '本地检查快照。构建身份与设备结果需要单独验证。')}</p>
-          <div class="line"><span>${t('Build & device', '构建与设备')}</span>${t('Not provided', '未提供')}</div>
+            t('This snapshot shows local checks. Verify the build and target environment separately.', '这是本地检查快照。请另行核对构建版本和目标环境。')}</p>
+          <div class="line"><span>${t('Build & environment', '构建与环境')}</span>${t('Not provided', '未提供')}</div>
           <div class="line"><span>${t('QA & design', 'QA 与设计')}</span>${t('No sign-off', '未签收')}</div>
         </section>
       </aside>
@@ -229,7 +229,7 @@ async function importFile(file) {
     load(next, false);
     notice(t('Report opened locally', '报告已在本地打开'));
   } catch {
-    notice(t('Cannot open this file. Choose an AMW report.json up to 1 MiB.', '无法打开。请选择不超过 1 MiB 的有效 AMW report.json。'));
+    notice(t('Cannot open this file. Choose a DevFlow report.json up to 1 MiB.', '无法打开。请选择不超过 1 MiB 的有效 DevFlow report.json。'));
   }
 }
 

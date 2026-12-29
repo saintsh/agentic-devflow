@@ -16,6 +16,7 @@ button { justify-content: center }
 header { background: white; border-bottom: 1px solid var(--line) }
 .bar { height: 70px; gap: clamp(30px, 5vw, 90px) }
 .brand { letter-spacing: -.65px; font-weight: 780; font-size: 20px; gap: 10px }
+.brand strong { font-weight: inherit; white-space: nowrap }
 .brand span { font-size: 16px; letter-spacing: -.4px; color: #5a637b; font-weight: 520; margin-left: -4px }
 nav { align-self: stretch; display:flex; gap: 25px }
 nav button { position: relative; font-weight: 600; color: #606a80; gap: 7px }
@@ -104,8 +105,11 @@ dialog { width: min(600px,94vw); color: var(--ink); border: none; border-radius:
 dialog::backdrop { background: #10173673 }
 pre { padding: 14px; color: #394057; background: #f6f7fb; border-radius: 9px; overflow: auto; max-height: 48vh; font-size: 12px; line-height: 1.7 }
 dialog .controls { justify-content: flex-end }
+@media (max-width: 1080px) {
+  .brand span { display: none }
+}
 @media (max-width: 980px) {
-  .brand span,.local,progress { display: none }
+  .local,progress { display: none }
   .tools { gap: 12px }
   .wrap { width: 95% }
   .split { gap: 15px }
@@ -138,8 +142,12 @@ dialog .controls { justify-content: flex-end }
   .primary { padding: 9px 12px }
   .tools .plain svg { display: none }
 }
+@media (max-width: 440px) {
+  .brand { font-size: 16px; gap: 6px }
+  .brand img { width: 28px; height: 28px }
+}
 @media(max-width: 380px) {
-  .metric .tile,.brand img { display: none }
+  .metric .tile,.brand img,.tools .primary svg { display: none }
   .badge { font-size: 11px; padding: 4px 6px }
   .ticket > svg { display: none }
 }

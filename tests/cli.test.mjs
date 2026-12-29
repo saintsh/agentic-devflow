@@ -44,6 +44,19 @@ test('init is non-destructive and plan never runs a command', t => {
   assert.ok(!existsSync(p.file('.amw')));
 });
 
+test('init can create a Node.js workflow while preserving the Android default', t => {
+  const p = project(t);
+  assert.match(p.invoke('--help').stdout, /Agentic DevFlow/);
+  assert.equal(p.invoke('init', '--template', 'unknown').status, 2);
+  assert.equal(p.invoke('init', '--template', 'node').status, 0);
+  assert.equal(p.invoke('init', '--template', 'android').status, 2);
+  assert.match(p.invoke('plan').stdout, /\["npm","test"\]/);
+  assert.equal(p.invoke('run', '--template', 'node').status, 2);
+  assert.ok(!existsSync(p.file('.amw')));
+  assert.equal(p.invoke('init', '-f', 'app.yaml', '--template', 'android').status, 0);
+  assert.match(p.invoke('plan', '-f', 'app.yaml').stdout, /assembleDebug/);
+});
+
 test('invalid workflows are rejected before the first command', t => {
   const p = project(t);
   for (const steps of [[], [ok, ok], [ok, fail, { ...fail, run: '' }], [{ ...ok, timeout: 0 }],

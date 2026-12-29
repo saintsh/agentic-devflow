@@ -39,6 +39,8 @@ const upload = (page, data) => page.setInputFiles('#picker', {
 
 test('the sample links the first failure to its matching retest', async t => {
   const page = await open(t);
+  assert.equal(await page.title(), 'Agentic DevFlow Workbench');
+  assert.match(await page.locator('.brand').innerText(), /Agentic DevFlow/);
   assert.equal(await page.locator('.row').count(), 7);
   assert.match(await page.locator('.source').innerText(), /simulation/i);
   assert.equal(await page.locator('.detail .badge').innerText(), 'Failed');
@@ -60,7 +62,7 @@ test('import a real CLI run and download sanitized Markdown without sharing file
   const requests = [];
   page.on('request', req => requests.push(req.url()));
   await page.setInputFiles('#picker', fileURLToPath(actual));
-  await page.getByRole('heading', { name: 'Mobile deep links' }).waitFor();
+  await page.getByRole('heading', { name: 'Product links and API' }).waitFor();
   assert.equal(await page.locator('.row').count(), 2);
   assert.equal(await page.locator('.title .badge').innerText(), 'Passed');
   await click(page, 'export');
@@ -70,12 +72,13 @@ test('import a real CLI run and download sanitized Markdown without sharing file
   assert.equal(download.suggestedFilename(), 'amw-handoff.md');
   const markdown = readFileSync(await download.path(), 'utf8');
   assert.match(markdown, /Check 2/);
-  assert.doesNotMatch(markdown, /Mobile deep links|Check syntax|Test product routes|\.log|\.amw/);
+  assert.match(markdown, /^# Agentic DevFlow · Retest handoff/);
+  assert.doesNotMatch(markdown, /Product links and API|Test product API|Test product routes|\.log|\.amw/);
   assert.deepEqual(requests.filter(u => !u.startsWith('blob:')), []);
   await click(page, 'dismiss');
   await upload(page, { status: 'passed' });
   await page.locator('#message').filter({ hasText: 'Cannot open' }).waitFor();
-  assert.equal(await page.locator('h1').innerText(), 'Mobile deep links');
+  assert.equal(await page.locator('h1').innerText(), 'Product links and API');
 });
 
 test('review exercise keeps old decisions in history and resets approvals on a new build', async t => {
