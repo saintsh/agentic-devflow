@@ -1,4 +1,4 @@
-# Contributing to AMW
+# Contributing to Agentic DevFlow
 
 Use Node.js 22 or newer on macOS or Linux. Run `npm ci`, then `npm test` and `npm run demo`. The CLI tests use a stand-in executable for Codex. They need no model credentials.
 

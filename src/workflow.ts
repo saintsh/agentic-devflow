@@ -12,15 +12,26 @@ export type Workflow = {
   steps: Step[];
 };
 
-export function initialize(path: string): void {
-  writeFileSync(path, `# Commands run relative to this file. Adjust the module and variant for your app.
+const starters = {
+  node: `# Commands run relative to this file. Adjust the test script for your project.
+name: Node.js tests
+steps:
+  - name: Run tests
+    run: ["npm", "test"]
+`,
+  android: `# Commands run relative to this file. Adjust the module and variant for your app.
 name: Android debug
 steps:
   - name: Unit tests
     run: ["./gradlew", ":app:testDebugUnitTest"]
   - name: Build APK
     run: ["./gradlew", ":app:assembleDebug"]
-`, { flag: 'wx' });
+`,
+};
+
+export function initialize(path: string, template = 'android'): void {
+  if (template !== 'node' && template !== 'android') throw new Error('Use --template node or android');
+  writeFileSync(path, starters[template], { flag: 'wx' });
 }
 
 function record(input: unknown, keys: string[], where: string): Record<string, unknown> {

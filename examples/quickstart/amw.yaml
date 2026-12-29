@@ -1,6 +1,6 @@
-name: Mobile deep links
+name: Product links and API
 steps:
-  - name: Check syntax
-    run: [node, --check, links.mjs]
   - name: Test product routes
     run: [node, --test, links.test.mjs]
+  - name: Test product API
+    run: [node, --test, products.test.mjs]

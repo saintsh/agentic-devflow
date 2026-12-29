@@ -1,6 +1,6 @@
-# AMW 0.1.0-preview.1
+# Agentic DevFlow · Preview notes
 
-**Local source candidate** · [Quick start](../README.md#quick-start) · [中文](../README.zh-CN.md#快速开始)
+**Source preview** · [Quick start](../README.md#quick-start) · [中文](../README.zh-CN.md#快速开始)
 
 ## What's included
 
@@ -9,7 +9,7 @@
 - A Markdown handoff with a manual review checklist and no free-text labels from the run.
 - A separate, in-memory checkout exercise for QA, design and engineering. Replacing a build invalidates earlier approvals.
 
-The CLI commands, workflow schema, dependencies and report writer are unchanged. Run reports can still be read directly without the viewer.
+The [first preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.1.0-preview.1) was released as AMW. Existing `amw` commands, `amw.yaml` workflows and `.amw/runs/` reports still work. You can read the JSON reports directly without the viewer.
 
 ## Which result am I looking at?
 

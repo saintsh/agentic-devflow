@@ -4,7 +4,7 @@ export const maxBytes = 1024 * 1024;
 const states = ['passed', 'failed', 'error', 'timeout', 'cancelled'];
 
 function requireValid(condition) {
-  if (!condition) throw new Error('Invalid or inconsistent AMW report');
+  if (!condition) throw new Error('Invalid or inconsistent DevFlow report');
 }
 
 function label(value) {
@@ -89,7 +89,7 @@ export function handoff(report, { sample = false, zh = false } = {}) {
   const state = overview(report);
   const result = state.repaired ? t('passed on retry', '复验通过') : statusText(report.status, zh);
   const lines = [
-    t('# AMW · Retest handoff', '# AMW · 复测交接'),
+    t('# Agentic DevFlow · Retest handoff', '# Agentic DevFlow · 复测交接'),
     '',
     sample || isSimulation(report)
       ? t('> Simulation only. No sign-off.', '> 仅为模拟示例，不能作为签收。')
@@ -106,9 +106,9 @@ export function handoff(report, { sample = false, zh = false } = {}) {
     lines.push(`| ${e.attempt} | ${step} | ${statusText(e.status, zh)} | ${e.code ?? '—'} | ${e.durationMs} |`);
   }
   lines.push('', t('## Manual follow-up', '## 人工确认'), '',
-    t('- [ ] Identify the commit, platform and build under test.', '- [ ] 确认代码提交、平台和待测安装包。'),
-    t('- [ ] Reproduce on the target device and record the result.', '- [ ] 在目标设备复测并记录结果。'),
-    t('- [ ] Request QA and design review for this build.', '- [ ] 请 QA 与设计验收当前构建。'), '');
+    t('- [ ] Identify the commit, build and test environment.', '- [ ] 确认代码提交、构建版本和测试环境。'),
+    t('- [ ] Repeat the check in the target environment and record the result.', '- [ ] 在目标环境复测并记录结果。'),
+    t('- [ ] Request QA and design review where applicable.', '- [ ] 按需请 QA 和设计验收当前构建。'), '');
   return lines.join('\n');
 }
 

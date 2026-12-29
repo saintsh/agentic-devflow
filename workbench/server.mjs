@@ -70,12 +70,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     const file = argument === '--latest-demo' ? latestDemo() : argument;
     const { url } = await serve({ snapshot: file ? loadSnapshot(file) : null, port: Number(process.env.AMW_PORT ?? 4317) });
-    console.log('AMW Workbench  ' + url + '\nLocal only · Ctrl+C to stop');
+    console.log('Agentic DevFlow Workbench  ' + url + '\nLocal only · Ctrl+C to stop');
   } catch (error) {
     const hint = error.code === 'EADDRINUSE' ? 'Port in use. Try AMW_PORT=0 npm run workbench.' :
       error.code === 'ENOENT' ? 'Missing report. Check the path or run npm run demo first.' :
       error instanceof SyntaxError ? 'Expected a JSON report.' : error.message;
-    console.error('AMW Workbench · ' + hint);
+    console.error('Agentic DevFlow Workbench · ' + hint);
     process.exitCode = 1;
   }
 }

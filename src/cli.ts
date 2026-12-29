@@ -4,9 +4,9 @@ import { parseArgs } from 'node:util';
 import { initialize, loadWorkflow } from './workflow.js';
 import { run } from './runner.js';
 
-const help = `Agentic Mobile Workflow (AMW)
+const help = `Agentic DevFlow · amw
 
-  amw init                         Write an Android starter amw.yaml
+  amw init [--template NAME]       Create amw.yaml for node or android (default)
   amw plan                         Validate and print the checks
   amw run                          Execute checks, stopping at the first failure
   amw run --task "Add retries"     Ask Codex to implement a change before checks
@@ -20,6 +20,7 @@ async function main() {
     allowPositionals: true,
     options: {
       file: { type: 'string', short: 'f', default: 'amw.yaml' },
+      template: { type: 'string' },
       task: { type: 'string' },
       repair: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
@@ -34,9 +35,12 @@ async function main() {
     throw new Error('Only run accepts --task and --repair');
   }
   if (values.task !== undefined && !values.task.trim()) throw new Error('Empty task');
+  if (command !== 'init' && values.template !== undefined) {
+    throw new Error('Only init accepts --template');
+  }
   const path = resolve(values.file);
   if (command === 'init') {
-    initialize(path);
+    initialize(path, values.template);
     return console.log(`Created ${values.file}. Review the commands with amw plan.`);
   }
   const workflow = loadWorkflow(path);
