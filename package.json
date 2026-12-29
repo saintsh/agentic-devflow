@@ -1,6 +1,6 @@
 {
   "name": "agentic-devflow",
-  "version": "0.1.0-preview.1",
+  "version": "0.2.0-preview.1",
   "description": "Run local checks, verify optional Codex fixes with the same tests, and share a retest checklist.",
   "license": "Apache-2.0",
   "repository": {
@@ -16,10 +16,16 @@
     "prepare": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
     "demo": "node dist/cli.js run --file examples/quickstart/amw.yaml",
+    "preflight:android": "node dist/cli.js run -f examples/android/preflight.yaml",
     "amw": "node dist/cli.js",
     "demo:failure": "node dist/cli.js run -f examples/replay/amw.yaml",
     "demo:repair": "node examples/replay/replay.mjs",
-    "workbench": "node workbench/server.mjs"
+    "demo:retest": "node examples/retest/demo.mjs",
+    "workbench": "node workbench/server.mjs",
+    "workbench:offline": "node workbench/offline.mjs",
+    "pilot": "node workbench/pilot-pack.mjs",
+    "retest": "node workbench/retest.mjs",
+    "preview:pack": "node scripts/preview-pack.mjs"
   },
   "dependencies": {
     "yaml": "2.9.1"

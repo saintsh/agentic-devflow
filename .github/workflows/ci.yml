@@ -25,7 +25,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run demo
+      - run: npm run demo:retest
       - run: node dist/cli.js plan -f examples/android/amw.yaml
+      - run: node dist/cli.js plan -f examples/android/preflight.yaml
+      - run: node dist/cli.js plan -f examples/android/retest.yaml
+      - name: Check the local source archive for preview versions
+        run: |
+          if node -p "require('./package.json').version" | grep -q -- '-preview\.'; then
+            npm run preview:pack
+          fi
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 12

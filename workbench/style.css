@@ -151,3 +151,65 @@ dialog .controls { justify-content: flex-end }
   .badge { font-size: 11px; padding: 4px 6px }
   .ticket > svg { display: none }
 }
+
+.preflight { margin-bottom:20px }
+.preflight .section-heading { flex-wrap:wrap; gap:10px }
+.gate-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:12px 32px; margin:16px 0 10px }
+.gate-group { min-width:0 }
+.gate-group > b { font-size:13px; color:#47597a }
+.gate-item { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:10px 0; margin-top:6px; border-top:1px solid var(--line); font-size:13px; overflow-wrap:anywhere }
+.gate-item code { font-size:12px; color:var(--indigo); font-weight:600 }
+.gate-item small { display:block; margin-top:3px; color:var(--sub) }
+.preflight > small { display:block; overflow-wrap:anywhere }
+
+/* Build-bound review */
+.retest-line, .retest-request { background:var(--pale); color:#413794; border-radius:10px; padding:12px 16px; overflow-wrap:anywhere; margin:12px 0 }
+.retest-request h3 { margin:0; font-size:16px }
+.retest-line p { margin:4px 0 0; font-size:14px }
+.retest-line small { display:block; margin-top:10px; padding-top:10px; border-top:1px solid #d6d5ed }
+.retest-request .cmd { display:block; margin:12px 0 0; white-space:normal }
+.temporary { background:var(--pale); color:#413794; padding:12px 16px; border-radius:10px; margin-bottom:16px }
+.build-link { display: grid; justify-content: stretch; text-align: left; width: 100%; background: #f4f4ff; border-radius: 10px; padding: 15px; margin-top: 14px; overflow-wrap:anywhere }
+.build-link small { display: block; margin: 7px 0 4px; font: 12px ui-monospace, monospace }
+.build-link strong { color: var(--indigo); font-size: 13px }
+.build-link:hover { background: #ebeaff }
+.split.build-review { grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr) }
+.build-review .section-heading, .decision, .history details, .warning { overflow-wrap: anywhere }
+.build-review > section > .section-heading { margin-bottom: 15px }
+.decision { padding: 15px 0; border-top: 1px solid var(--line) }
+.decision small { display:block; padding-top:5px; font-size:12px }
+.decision p { background:#f6f7fa; color:var(--ink); border-left:3px solid #c1c6db; padding:10px 12px; margin:10px 0 0; border-radius:4px }
+.review-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; padding-top: 15px; border-top: 1px solid var(--line) }
+.review-fields label { font-size: 13px; color: #414c63; font-weight: 550; min-width:0 }
+.review-fields label:nth-child(n+3) { grid-column:1 / -1 }
+.review-fields small { display:block; margin-top:6px; font-size:12px; font-weight:400; color:var(--sub) }
+.pilot-pick { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:20px; color:var(--sub) }
+.pilot-pick button { overflow-wrap:anywhere; max-width:100%; height:auto; min-height:38px; white-space:normal }
+.pilot-pick button[aria-pressed=true] { color:var(--indigo); background:var(--pale); border-color:#ccc7ff }
+.review-fields :is(input, select) { margin-top: 7px; font: inherit; font-weight: 400; padding:10px; font-size: 14px; line-height: 1.4; height: 42px; width: 100%; background: white; color: var(--ink); border-radius: 8px; border: 1px solid #ccd2e2 }
+.review-fields :is(input, select):focus { outline: 2px solid var(--indigo) }
+.build-key p { overflow-wrap: anywhere }
+.build-key .line { align-items: flex-start }
+.build-key .line span { flex: none; width: 75px }
+.build-key code { overflow-wrap:anywhere; font-size: 12px; color: #434f6b }
+.build-key .line code { user-select: all }
+.cmd { display:block; margin-top: 8px; border-radius: 6px; background:#f5f6fc; padding: 10px }
+.danger { color:var(--red) }
+.warning { color:#904b04; background:#fff3df; padding: 10px 12px; border-radius:7px }
+.review-footer { margin: 20px 0; display:flex; flex-wrap:wrap; align-items: center; justify-content: space-between; gap:12px }
+.history summary { cursor:pointer; margin:14px 0 8px; color:var(--sub); font-size:13px }
+.history details[open] summary { color:var(--indigo) }
+.history .decision { display: inline-block; width: 49%; vertical-align: top; padding-right: 2% }
+@media (max-width: 800px) {
+  .split.build-review { grid-template-columns: 1fr }
+  .history .decision { width:100% }
+  .review-fields { grid-template-columns: 1fr }
+  .build-review .controls { gap: 8px }
+}
+
+.verify-file { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:14px 0 10px }
+#match-status { flex:1 1 155px; color:var(--sub); font-size:12px }
+#match-status[data-state=match] { color:var(--green); font-weight:600 }
+#match-status[data-state=mismatch] { color:var(--red); font-weight:600 }
+.verify-cli summary { font-size:12px; color:var(--sub); cursor:pointer }
+.button:disabled { opacity:.5; cursor:not-allowed }

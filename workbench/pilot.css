@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{font:15px/1.6 system-ui,-apple-system,sans-serif;color:#19203a;background:#f6f7fb;--muted:#5c6985;--line:#e0e5f1;--accent:#5043d9}
+body,h1,h2,p{margin:0}
+body{font-variant-numeric:tabular-nums}
+.wrap{width:min(1100px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.bar b,.top,.review,.heading,.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar{min-height:70px;padding:10px 0}
+.bar b{font-size:20px;margin-right:auto;letter-spacing:-.4px;gap:9px}
+.bar span{color:var(--muted);font-size:16px;font-weight:550}
+.top,.heading,.foot,.review{justify-content:space-between}
+.top{margin:28px 0 20px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.4;letter-spacing:-.02em;margin-bottom:6px}
+h2{font-size:18px;line-height:1.45}
+p,small{color:var(--muted);overflow-wrap:anywhere}
+small{font-size:13px}
+button{font:inherit;font-weight:600;font-size:14px;background:white;border-radius:10px;min-height:40px;padding:8px 15px;border:1px solid #cad1e2;color:#354461;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+.primary{border-color:var(--accent);background:var(--accent);color:white}
+.primary:hover{background:#362cb3;color:white}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ada6fa;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+section,.report{border:1px solid var(--line);background:white;border-radius:16px;padding:20px 22px}
+.report{min-width:0;margin-bottom:17px}
+.report strong{overflow-wrap:anywhere}
+.report small{display:block;margin:4px 0 14px;font-family:ui-monospace,monospace}
+.chip,.role{display:inline-block;border-radius:9px;background:#eff1f8;color:#465678;padding:5px 10px;font-weight:550;font-size:13px}
+.role{flex:1;min-width:100px;text-align:center}
+.pass{background:#dff7ef;color:#04674e}
+.return{background:#ffedef;color:#aa2942}
+section{margin-bottom:16px}
+section>p,.foot p{font-size:14px}
+section>p{margin:8px 0 14px}
+.table{display:grid;grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,1fr));align-items:center;gap:10px;font-size:14px}
+.table>b{font-size:13px;color:#586687}
+.table h3{font-size:15px;margin:0}
+.table h3,.table>b{border-bottom:1px solid var(--line);padding:8px 0}
+input:not([type=checkbox]){box-sizing:border-box;min-height:40px;width:100%;border:1px solid #cfd6e6;border-radius:8px;font:inherit;text-align:right;color:#182546;padding:7px 10px;background:white;min-width:0}
+input[readonly]{background:#edf8f4;color:#05614c;border-color:#c4e9dc}
+input[aria-invalid=true]{border-color:#d6374f;background:#fff4f6}
+.setup{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 6px;border-top:1px solid var(--line);padding-top:16px;font-size:14px}
+.setup input{max-width:130px}
+.confirm{display:flex;gap:10px;align-items:flex-start;margin:15px 0;font-size:14px}
+input[type=checkbox]{flex:none;width:18px;height:18px;accent-color:var(--accent)}
+#output{background:#f3f3ff;border-radius:10px;padding:16px 18px;overflow-wrap:anywhere}
+#output strong{font-size:21px;display:block;margin-bottom:3px}
+#output table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+#output td,#output th{text-align:right;padding:7px 2px;border-bottom:1px solid #dadcf2;overflow-wrap:anywhere}
+#output td:first-child,#output th:first-child{text-align:left;width:40%}
+#output td:last-child{font-weight:650}
+#output .extra{color:#a42d42}
+.foot{margin-top:17px}
+.bottom{margin:10px 0 36px;font-size:13px}
+#message{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#202844;color:white;width:max-content;max-width:90vw;padding:12px 18px;border-radius:12px;box-shadow:0 3px 16px #10182c29}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr);gap:10px}.report{margin-bottom:0}.grid+section{margin-top:14px}.bar span{display:none}.report,section{padding:16px}.table{font-size:13px;gap:7px}.table input{font-size:16px}.bar{gap:8px}.top{margin:18px 0}.role{min-width:90px}.setup input{max-width:95px}}
+@media(max-width:360px){.bar button{padding:6px 10px}section,.report{padding:12px}.bar b{gap:5px}.table{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}}

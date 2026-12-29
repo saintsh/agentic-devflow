@@ -9,17 +9,22 @@ const host = '127.0.0.1';
 const assets = new Map([
   ['', 'text/html'], ['style.css', 'text/css'], ['app.mjs', 'text/javascript'],
   ['review.mjs', 'text/javascript'], ['report.mjs', 'text/javascript'], ['mark.svg', 'image/svg+xml'],
+  ['build-review.mjs', 'text/javascript'], ['build-view.mjs', 'text/javascript'],
 ]);
 
-export function loadSnapshot(file) {
+export function readLocal(file, limit = maxBytes) {
   const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const info = fstatSync(fd);
-    if (!info.isFile() || info.size > maxBytes) throw new Error('Expected a JSON file up to 1 MiB');
-    return readReport(readFileSync(fd, 'utf8'));
+    if (!info.isFile() || info.size > limit) throw new Error('Expected a regular JSON file within the size limit');
+    return readFileSync(fd, 'utf8');
   } finally {
     closeSync(fd);
   }
+}
+
+export function loadSnapshot(file) {
+  return readReport(readLocal(file));
 }
 
 function latestDemo() {

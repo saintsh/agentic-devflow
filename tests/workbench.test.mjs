@@ -168,3 +168,26 @@ test('rejects symlink inputs and oversized files before parsing', t => {
   writeFileSync(source, 'a'.repeat(maxBytes + 1));
   assert.throws(() => loadSnapshot(source));
 });
+
+test('preflight retries retain the full checklist and keep observations out of handoff text', () => {
+  const data = raw();
+  data.workflow = 'Custom';
+  const checks = [
+    { id: 'qa.tap', status: 'passed', detail: 'Private screen label' },
+    { id: 'design.title', status: 'failed', detail: 'Overlap 3 px' },
+  ];
+  data.entries[2].gate = { checks };
+  const retry = data.entries[6];
+  retry.gate = { checks: checks.map(c => ({ ...c, status: 'passed', secret: 'omit' })) };
+  const report = parse(data);
+  assert.equal(report.entries[6].gate.checks[1].status, 'passed');
+  assert.doesNotMatch(JSON.stringify(report), /secret/);
+  assert.doesNotMatch(handoff(report), /Private screen label|Overlap/);
+  const good = retry.gate;
+  for (const gate of [undefined, { checks }, { checks: good.checks.slice(1) },
+    { checks: [good.checks[0], good.checks[0]] }, { checks: good.checks.toReversed() },
+    { checks: [good.checks[0], { ...good.checks[1], id: 'design.other' }] }]) {
+    retry.gate = gate;
+    assert.throws(() => parse(data));
+  }
+});

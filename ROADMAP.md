@@ -7,10 +7,14 @@ Agentic DevFlow connects code changes to repeatable checks and a reviewable reco
 | Local checks | Run YAML steps, request one optional repair and inspect the results. Try the [Web and API checks](examples/quickstart) or [exercise a button on an Android emulator](examples/android). | Available |
 | Local Workbench | Import a run, compare attempts and export a minimal Markdown checklist. | Source preview |
 | Review exercise | Practice QA retesting, design feedback, engineering takeover and replacement builds. | In-memory simulation |
-| Build identity | Associate reports with a source revision, target platform and build identifier. Test a real return, rebuild and renewed review. | Proposed |
+| [Build review](docs/build-review.md) | Compare one file with a run, exchange local QA and design notes and retest a replacement. | Local preview |
+| [Team pilot](docs/team-pilot.md) | Package two local builds for QA and design. Compare self-reported handoff time with a similar case. | Tool available locally · human trial pending |
+| [Preflight](docs/preflight.md) | Measure QA interactions and design margins together, compare the tested APK with the proposed handoff and replay the full workflow after one optional repair. | Local Android example |
+| [Retest after review](docs/retest.md) | Export returns, preserve original checks, add regression coverage, reject unchanged packages and start a fresh review. | Local preview with a Git demo |
 | Platform coverage | Add an iOS simulator workflow using Xcode tools and a self-contained Kotlin Multiplatform example. | Proposed |
 | Verification and review | Match acceptance criteria to checks, verify independent CI evidence and attach an approved, redacted summary to a pull request. | Proposed |
-| Release | Show the commit and build awaiting human approval before invoking any project release tools. | Proposed |
+| [Source packaging](CONTRIBUTING.md#prepare-a-source-preview) | Export a committed source ZIP, revision, tracked path list and checksums locally. | Local preview |
+| App release | Show the commit and build awaiting human approval before invoking any project release tools. | Proposed |
 | Monitoring | Compare a candidate with a baseline using an optional read-only provider. Surface insufficient samples and link regressions to reproducible checks. | Proposed |
 
 Proposals are directions for testing. The preview does not sign off builds, publish apps or send reports to GitHub.

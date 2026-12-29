@@ -1,0 +1,11 @@
+# Run only on a disposable emulator. The final step changes display settings temporarily.
+name: Android counter preflight
+steps:
+  - name: Unit tests
+    run: [gradle, --console=plain, ":app:testDebugUnitTest"]
+  - name: Assemble APK
+    run: [gradle, --console=plain, ":app:assembleDebug"]
+  - name: Compact landscape at 200% font
+    run: [node, preflight.mjs]
+    timeout: 180
+    gate: [qa.tap, qa.edge, qa.rotation, design.title, design.button]

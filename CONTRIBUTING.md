@@ -20,3 +20,9 @@ npm test --prefix tests/browser
 ```
 
 Use the included synthetic sample for screenshots. Check English and Chinese, narrow and wide displays, and the exported Markdown. Browser tests never require a real agent or device.
+
+## Prepare a source preview
+
+Use a clean Git checkout with the candidate already committed. Run the tests above, then `npm run demo:retest` and `npm run preview:pack`. The packaging command checks the package and lockfile versions and rejects tracked edits, nonregular entries and common local output names. It writes a ZIP from the exact local HEAD, `SOURCE.json` with the revision and tracked paths, and `SHA256SUMS` under a new `.amw/previews/` directory. No tag or remote is changed.
+
+Inspect all tracked content, the proposed public commit history and screenshots. Filename checks cannot find secrets in source text. Verify the checksums in the output directory with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Extract the ZIP elsewhere and rerun the README demo. The archive has no Git history. Build review of your own code requires a checkout with a commit.

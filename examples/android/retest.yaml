@@ -1,0 +1,15 @@
+# Extend the original counter workflow when a reviewer reports a layout problem.
+# Use a dedicated API 36 emulator. The final step temporarily changes display settings.
+name: Android counter
+steps:
+  - name: Unit tests
+    run: [gradle, --console=plain, ":app:testDebugUnitTest"]
+  - name: Assemble APK
+    run: [gradle, --console=plain, ":app:assembleDebug"]
+  - name: Tap the counter
+    run: [node, smoke.mjs]
+    timeout: 90
+  - name: Compact landscape at 200% font
+    run: [node, preflight.mjs]
+    timeout: 180
+    gate: [qa.tap, qa.edge, qa.rotation, design.title, design.button]

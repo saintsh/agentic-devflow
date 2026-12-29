@@ -11,7 +11,8 @@ export type Outcome = {
 };
 
 // Each check owns a process group so cancellation also reaches nested build tools.
-export async function execute(step: Step, cwd: string, dir: string, log: string, input?: string): Promise<Outcome> {
+export async function execute(step: Step, cwd: string, dir: string, log: string, input?: string,
+    gate?: { dir: string; artifact?: string }): Promise<Outcome> {
   const start = Date.now();
   const [executable, ...args] = step.run;
   const group = process.platform !== 'win32';
@@ -23,7 +24,9 @@ export async function execute(step: Step, cwd: string, dir: string, log: string,
   }
   try {
     const child = spawn(executable!, args, {
-      cwd, detached: group, shell: false, env: { ...process.env, AMW_RUN_DIR: dir },
+      cwd, detached: group, shell: false, env: {
+        ...process.env, AMW_RUN_DIR: dir, AMW_GATE_DIR: gate?.dir, AMW_GATE_ARTIFACT: gate?.artifact,
+      },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     let status: Outcome['status'] | undefined;
