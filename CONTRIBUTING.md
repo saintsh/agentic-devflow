@@ -6,6 +6,8 @@ For runner changes, include a small failing case and the expected report. For An
 
 Keep examples self-contained. Exclude personal paths, secrets, private app code and identifying screenshots. Report sensitive issues [privately](SECURITY.md).
 
+For [project detection](docs/onboarding.md) changes, add a temporary project in `tests/init.test.mjs`. Verify the exact commands and include a nearby case the detector should decline. Initialization must not evaluate build files or launch project code. Keep the manual templates and the default Android behavior compatible.
+
 ## Workbench changes
 
 The viewer is written in native JavaScript modules. It has no runtime dependencies. Use `npm run workbench` to open the recorded simulation, or `npm run workbench -- --latest-demo` after running the quick start.

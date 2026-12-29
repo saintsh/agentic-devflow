@@ -7,7 +7,7 @@
 
 Agentic DevFlow runs local build and test commands from YAML. It can ask Codex for one repair, rerun the checks and compare the results. The optional Workbench ties review notes to a specific file, so a replacement build starts with fresh QA and design decisions.
 
-**v0.2.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · No model account or device SDK needed for the demo
+**v0.3.0-dev.0** · Development checkout for macOS and Linux · Node.js 22+ and Git · [Published preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
 
 ## Quick start
 
@@ -76,16 +76,24 @@ ANDROID_SERIAL=emulator-5554 npm run preflight:android -- \
 
 ## Use your own project
 
-Run `npm link` in this checkout to put `amw` on your PATH. From a trusted project, choose a starter and inspect the plan before running it. Initialization preserves existing files.
+After `npm ci`, run `npm link` in this checkout to put `amw` on your PATH. In an existing project, preview the checks first. Detection reads local manifests without running scripts or installing dependencies.
 
 ```sh
 amw --version
-amw init --template node
+amw init --auto --dry-run
+amw init --auto
 amw plan
+```
+
+Review the YAML and the scripts it calls, then run the checks in a trusted checkout with its dependencies installed.
+
+```sh
 amw run
 ```
 
-The Node.js starter runs `npm test`. For Gradle unit tests and a debug APK, use `amw init --template android` or `amw init`. You can also write your own `amw.yaml`.
+[Automatic setup](docs/onboarding.md) recognizes Node.js scripts, Android application modules and the default Kotlin Multiplatform JVM test task. Multiple targets require a choice such as `--target :app`. Existing files are never overwritten.
+
+The [published v0.2 preview](docs/preview.md) uses manual templates. They still work in this checkout. Use `amw init --template node` for `npm test` or `amw init` for the Android starter. You can also write your own `amw.yaml`.
 
 ```yaml
 name: Check and build

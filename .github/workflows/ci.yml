@@ -26,6 +26,11 @@ jobs:
       - run: npm test
       - run: npm run demo
       - run: npm run demo:retest
+      - name: Preview existing project checks without executing them
+        run: |
+          node dist/cli.js init --auto --dry-run
+          node dist/cli.js init --auto --dry-run -f examples/android/auto.yaml
+          test ! -e examples/android/auto.yaml
       - run: node dist/cli.js plan -f examples/android/amw.yaml
       - run: node dist/cli.js plan -f examples/android/preflight.yaml
       - run: node dist/cli.js plan -f examples/android/retest.yaml

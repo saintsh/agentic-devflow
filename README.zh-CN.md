@@ -7,7 +7,7 @@
 
 Agentic DevFlow 按 YAML 在本地运行构建和测试。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。工作台把退回意见和对应文件关联起来，换包后 QA 和设计重新验收。
 
-**v0.2.0-preview.1** · macOS 和 Linux 源码预览版 · 需要 Node.js 22 及以上和 Git · 体验示例无需模型账号或设备 SDK
+**v0.3.0-dev.0** · macOS 和 Linux 开发版 · 需要 Node.js 22 及以上和 Git · [已发布的预览版](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
 
 ## 快速开始
 
@@ -76,16 +76,24 @@ ANDROID_SERIAL=emulator-5554 npm run preflight:android -- \
 
 ## 接入自己的项目
 
-在 DevFlow 源码目录执行 `npm link`，即可在终端使用 `amw`。进入可信项目后，选择模板，先查看计划再执行。初始化会保留已有文件。
+在 DevFlow 源码目录执行 `npm ci` 和 `npm link`，即可在终端使用 `amw`。进入已有项目后，先预览自动识别的检查项。识别时只读本地配置，不运行脚本，也不安装依赖。
 
 ```sh
 amw --version
-amw init --template node
+amw init --auto --dry-run
+amw init --auto
 amw plan
+```
+
+确认 YAML、脚本和依赖都可信，再在已装好项目依赖的环境执行。
+
+```sh
 amw run
 ```
 
-Node.js 模板执行项目的 `npm test`。Android 项目可用 `amw init --template android` 或 `amw init` 生成 Gradle 单元测试和调试包构建步骤。也可以自行编写 `amw.yaml`。
+[自动接入](docs/onboarding.md#中文操作指南)识别 Node.js 脚本、Android 应用模块和 Kotlin Multiplatform 默认 JVM 测试任务。有多个目标时，按提示加上 `--target :app` 等选项。已有文件不会被覆盖。
+
+[已发布的 v0.2 预览版](docs/preview.md#中文说明)使用手动模板，开发版继续兼容。`amw init --template node` 生成 `npm test`，`amw init` 仍生成 Android 模板。也可以自己编写 `amw.yaml`。
 
 ```yaml
 name: Check and build

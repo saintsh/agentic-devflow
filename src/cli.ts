@@ -2,7 +2,8 @@
 import { dirname, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { initialize, loadWorkflow } from './workflow.js';
+import { loadWorkflow } from './workflow.js';
+import { initialize } from './init.js';
 import { run } from './runner.js';
 import { buildInput, verifyArtifact } from './build.js';
 import { loadRetest } from './retest.js';
@@ -11,6 +12,9 @@ const help = `Agentic DevFlow · amw
 
   amw --version                    Print the installed CLI version
   amw init [--template NAME]       Create amw.yaml for node or android (default)
+  amw init --auto [--dry-run]      Detect project checks next to the workflow file
+  amw init --auto --target ID      Choose node or a listed Gradle path, e.g. :app
+  amw init --auto --manager pnpm   Set npm, pnpm or yarn for an unmarked Node subproject
   amw plan                         Validate and print the checks
   amw run                          Execute checks, stopping at the first failure
   amw run --task "Add retries"     Ask Codex to implement a change before checks
@@ -21,6 +25,7 @@ const help = `Agentic DevFlow · amw
   amw verify-artifact --report path/to/report.json --artifact path/to/app.apk
 
 Use -f, --file <path> to select a workflow. Commands run from its directory.
+init --dry-run prints YAML without writing files or running any project commands.
 Build paths on run are relative to the workflow. Verification paths are relative to the shell.
 Review the workflow and notes before running. Retest alone makes no model calls.
 --task, --repair and --fix-feedback can edit files and send context to Codex.`;
@@ -31,6 +36,8 @@ async function main() {
     options: {
       file: { type: 'string', short: 'f' },
       template: { type: 'string' },
+      auto: { type: 'boolean' }, target: { type: 'string' }, manager: { type: 'string' },
+      'dry-run': { type: 'boolean' },
       ticket: { type: 'string' }, platform: { type: 'string' }, build: { type: 'string' },
       artifact: { type: 'string' }, report: { type: 'string' },
       task: { type: 'string' },
@@ -47,8 +54,9 @@ async function main() {
     return console.log(pkg.version);
   }
   const [command] = positionals;
-  if (command !== 'init' && values.template !== undefined) {
-    throw new Error('Only init accepts --template');
+  if (command !== 'init' && (values.template !== undefined || values.auto ||
+      values.target !== undefined || values.manager !== undefined || values['dry-run'])) {
+    throw new Error('Only init accepts --template, --auto, --target, --manager and --dry-run');
   }
   if (command === 'verify-artifact' && positionals.length === 1) {
     if (!values.report || !values.artifact || Object.keys(values).some(k => !['report', 'artifact'].includes(k))) {
@@ -81,8 +89,17 @@ async function main() {
   const file = values.file ?? 'amw.yaml';
   const path = resolve(file);
   if (command === 'init') {
-    initialize(path, values.template);
-    return console.log(`Created ${file}. Review the commands with amw plan.`);
+    if (!file.trim()) throw new Error('Expected a workflow file path');
+    const source = initialize(path, values);
+    if (values['dry-run']) return process.stdout.write(source);
+    if (values.auto) {
+      for (const line of source.split('\n')) {
+        if (!line.startsWith('# ')) break;
+        console.log(line.slice(2));
+      }
+    }
+    const plan = values.file === undefined ? 'amw plan' : `amw plan -f '${file.replaceAll("'", "'\\''")}'`;
+    return console.log(`Created ${file}. Review the commands with ${plan}.`);
   }
   const workflow = loadWorkflow(path);
   const retest = values.retest ? await loadRetest(values.retest, workflow) : undefined;
