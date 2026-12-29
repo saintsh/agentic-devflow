@@ -77,7 +77,7 @@ steps:
 
 Use `-f path/to/amw.yaml` for a different file. Each `run` is an argument array with the executable first. Commands run from the workflow directory. Step names must be unique. Timeouts default to 600 seconds and accept 1–86400. The CLI exits with 0 for success, 1 for a failed run or 2 for input or setup errors.
 
-### Local reports and safety
+## Review before running
 
 - Each run creates `.amw/runs/<run>/` beside the YAML file. Steps can save evidence in `AMW_RUN_DIR`. Use **Open report** or drop a `report.json` into the viewer. It accepts up to 1 MiB and 2,000 entries, reads no linked logs and executes no commands. Use `AMW_PORT=0 npm run workbench` for a free port.
 - Checks inherit your permissions and environment. Use trusted workflows and keep credentials and release commands out of them. Review logs and screenshots before sharing.
