@@ -1,0 +1,97 @@
+.native-intake {
+  flex: none;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  margin: 6px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.native-intake .intake-heading,
+.native-intake .intake-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.native-intake .intake-metrics {
+  padding: 8px 10px;
+  background: var(--surface);
+  border-radius: 7px;
+  justify-content: flex-start;
+  gap: 6px 18px;
+}
+.native-intake .intake-metrics b {
+  color: var(--primary-ink);
+}
+.native-intake .intake-result {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.native-intake small,
+.native-intake .intake-check {
+  color: var(--muted);
+  font-size: 12px;
+}
+.native-intake .intake-questions {
+  padding: 10px 12px;
+  margin: 0;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border-radius: 8px;
+  list-style: none;
+}
+.native-intake .intake-rules {
+  max-height: 242px;
+  overflow: auto;
+  padding: 0 6px 0 0;
+  margin: 6px 0;
+  list-style: none;
+}
+.native-intake .intake-rules li {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.native-intake details {
+  margin: 0;
+}
+.native-intake summary {
+  cursor: pointer;
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+.native-intake p {
+  margin: 5px 0;
+}
+.native-intake .btn {
+  justify-self: start;
+  white-space: normal;
+}
+.native-intake code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.native-intake .intake-suggestion {
+  padding-top: 3px;
+  font-weight: 600;
+}
+.native-intake .intake-questions li + li {
+  margin-top: 10px;
+}
+.native-intake .intake-adopt {
+  display: grid;
+  gap: 4px;
+}
+.native-intake .intake-constraint {
+  border-left: 3px solid var(--primary);
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+}

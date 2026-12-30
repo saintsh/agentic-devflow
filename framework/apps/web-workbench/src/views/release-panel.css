@@ -1,0 +1,27 @@
+.release-panel { margin-bottom: 16px; padding: 18px 20px; overflow-wrap: anywhere; }
+.release-panel .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.release-panel .release-head h3 { margin: 0; font-size: 16px; }
+.release-panel .release-head span:last-child { margin-left: auto; }
+.release-panel .release-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; border-top: 1px solid var(--border); padding: 12px 0; }
+.release-panel .release-item .badge { max-width: 32vw; white-space: normal; }
+.release-panel .release-link { border: 0; color: var(--primary-ink); background: transparent; cursor: pointer; font: inherit; font-weight: 600; text-align: left; padding: 0; }
+.release-panel .release-link:hover { text-decoration: underline; }
+.release-panel small, .release-panel p { display: block; margin: 5px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.release-panel .release-result { padding: 14px; border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; }
+.release-panel summary { color: var(--primary-ink); font-weight: 600; cursor: pointer; margin: 8px 0; }
+.release-panel form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.release-panel form label { flex: 1 1 230px; }
+.release-panel input.input { display:block; margin-top: 6px; width:100%; }
+.release-panel code { font-size: 12px; }
+
+.release-build { border-block: 1px solid var(--border); padding: 14px 0 8px; margin: 12px 0; font-size: 13px; }
+.release-build .release-head a { margin-left: auto; }
+.release-packages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+.release-packages > div { background: var(--bg); border-radius: 8px; padding: 14px 16px 8px; }
+.release-packages code { font-variant-numeric: tabular-nums; }
+
+.release-runtime { margin: 12px 0; padding: 12px 0 4px; border-top: 1px solid var(--border); }
+.release-runtime .release-head { margin-bottom: 8px; }
+.release-runtime .release-head button { margin-left: auto; }
+.release-runtime .release-packages > div { background: transparent; border: 1px solid var(--border); padding: 10px 14px 5px; }
+.release-runtime code { overflow-wrap: anywhere; }

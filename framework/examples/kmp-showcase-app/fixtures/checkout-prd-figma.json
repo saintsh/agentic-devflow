@@ -1,0 +1,10 @@
+{
+  "specId": "SPEC-DEMO-CHECKOUT",
+  "title": "三端结算页优惠券叠加与防重提交",
+  "prdMarkdown": "## 背景\n在 Android / iOS / HarmonyOS 三端结算页支持输入优惠券码并实时重算总价。\n## 验收要求\n1. 优惠券金额超过商品小计时总价归零不得出现负数。\n2. 提交中再次点击提交按钮必须防重。\n3. 卡片圆角遵循 DesignTokens.Radius.md，商品标题超两行省略号截断。",
+  "figmaFileKey": "figma-demo-kmp-checkout",
+  "figmaNodeId": "104:882",
+  "designTokensPath": "design-tokens.json",
+  "targetModule": "shared/checkout",
+  "platforms": ["android", "ios", "harmonyos"]
+}

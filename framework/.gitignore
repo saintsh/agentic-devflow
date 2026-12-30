@@ -1,0 +1,56 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local runtime state & sandboxes
+agentic.config.yaml
+.agentic-os/
+.worktrees/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Gradle / Kotlin / Android / iOS / HarmonyOS
+.gradle/
+build/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.ipa
+*.hap
+*.app
+DerivedData/
+Pods/
+oh_modules/
+.hvigor/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+.env
+.env.local
+
+# Local project registrations, profiles and signing inputs
+config/*
+!config/reference.example.json
+!config/README.md
+*.local.json
+*.local.yaml
+*.pem
+*.key
+*.pfx
+*.mobileprovision
+*.keystore
+*.jks
+*.p12
+*.log
+*.tgz
+*.zip
+.env.*
+screenshots/
+playwright-report/
+test-results/

@@ -1,0 +1,87 @@
+.governance .gv-heading,
+.governance li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.governance .gv-decision,
+.governance form,
+.governance ol {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0;
+}
+.governance .gv-heading button {
+  white-space: nowrap;
+  flex: none;
+}
+.governance .gv-heading h2,
+.governance li span,
+.governance details p {
+  overflow-wrap: anywhere;
+}
+.governance strong {
+  font-size: 18px;
+  color: #885120;
+}
+.governance [data-state="accepted"] strong,
+.governance [data-state="ready"] strong {
+  color: #186258;
+}
+.governance [role="alert"] {
+  color: #a34232;
+}
+.governance .gv-decision p,
+.governance details p {
+  margin: 7px 0;
+}
+.governance form {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.governance label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.governance :is(input, select, button) {
+  color: var(--text);
+  font: inherit;
+  border-radius: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 0;
+}
+.governance button,
+.governance summary {
+  cursor: pointer;
+}
+.governance button[type="submit"] {
+  color: white;
+  background: #253e5c;
+}
+.governance li {
+  padding: 10px 0;
+}
+.governance li span {
+  flex: 1;
+}
+.governance li + li {
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 960px) {
+  .governance form {
+    grid-template-columns: 1fr;
+  }
+  .governance li {
+    align-items: start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}

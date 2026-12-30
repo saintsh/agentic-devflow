@@ -1,0 +1,124 @@
+.publication {
+  scroll-margin-top: 74px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.publication .card,
+.publication .page-head {
+  min-width: 0;
+  margin-bottom: 16px;
+}
+.publication h2,
+.publication h3,
+.publication b,
+.publication strong {
+  color: var(--text);
+}
+.publication strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.publication p {
+  margin: 6px 0 10px;
+  color: var(--text-secondary);
+}
+.publication ul {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+.publication li + li {
+  margin-top: 4px;
+}
+.publication summary,
+.publication a {
+  cursor: pointer;
+  color: var(--primary-ink);
+  font-weight: 600;
+  font-size: 12px;
+}
+.publication code {
+  font: 12px/1.55 var(--mono);
+  color: var(--text-secondary);
+  white-space: normal;
+}
+.pub-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.pub-row .select {
+  width: auto;
+  max-width: 100%;
+}
+.pub-between {
+  justify-content: space-between;
+}
+.pub-main .pub-between > div {
+  min-width: 0;
+}
+.pub-packages,
+.pub-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
+}
+.pub-packages {
+  margin: 16px 0;
+}
+.pub-packages article {
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.pub-grid {
+  row-gap: 0;
+}
+.pub-grid aside li::marker {
+  color: var(--amber);
+}
+.pub-review {
+  display: grid;
+  gap: 12px;
+}
+.pub-review .input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.pub-review input[type="checkbox"] {
+  accent-color: var(--primary);
+  vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+  .pub-header {
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .pub-header .breadcrumb {
+    white-space: nowrap;
+  }
+  .pub-header .breadcrumb .badge:last-child {
+    display: none;
+  }
+  .pub-header .header-actions {
+    gap: 4px;
+  }
+  .pub-header .ai-pill {
+    padding: 6px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 390px) {
+  .pub-header .breadcrumb .sep,
+  .pub-header .breadcrumb .sep + span {
+    display: none;
+  }
+}

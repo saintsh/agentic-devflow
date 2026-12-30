@@ -1,0 +1,7 @@
+{
+  "appId": "org.example.reference",
+  "androidActivity": "org.example.reference.MainActivity",
+  "iosProduct": "Reference",
+  "iosScheme": "Reference",
+  "shared": {}
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@client-agent-os/platform-mcp-server",
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "client-agent-os-mcp": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@client-agent-os/core-types": "workspace:*",
+    "@client-agent-os/durable-engine": "workspace:*",
+    "@client-agent-os/mcp-connectors": "workspace:*",
+    "@client-agent-os/stack-pack-kmp-ohos": "workspace:*",
+    "@client-agent-os/verifier-engine": "workspace:*"
+  }
+}

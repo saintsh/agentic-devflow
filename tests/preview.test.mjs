@@ -75,3 +75,17 @@ test('packaging stops before writing on tracked edits, private outputs or versio
   assert.match(run().stderr, /matching DevFlow preview/);
   assert.equal(existsSync(join(cwd, '.amw')), false);
 });
+
+test('source previews reject framework state and operator profiles even if staged forcefully', t => {
+  for (const name of ['framework/.agentic-os/records.json', 'framework/agentic.config.yaml',
+    'framework/config/target.json', 'framework/team.local.json']) {
+    const { cwd, write, commit, run } = fixture(t);
+    mkdirSync(join(cwd, name, '..'), { recursive: true });
+    write(name, '{}');
+    commit(name);
+    const result = run();
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /private output/);
+    assert.equal(existsSync(join(cwd, '.amw')), false);
+  }
+});

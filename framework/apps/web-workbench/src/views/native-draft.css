@@ -1,0 +1,34 @@
+.native-draft { margin-top: 16px; font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.native-draft h3 { margin: 4px 0; font-size: 18px; }
+.native-draft p { color: var(--text-secondary); margin: 6px 0 12px; }
+.native-head, .native-spec, .native-caller { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.native-head { justify-content: space-between; }
+.native-spec { font-family: var(--mono); font-size: 12px; color: var(--primary-ink); background: var(--primary-soft); border-radius: 8px; padding: 10px 14px; }
+.native-turns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 12px; margin: 14px 0; }
+.native-turns article { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 10px; }
+.native-draft summary { cursor: pointer; color: var(--primary-ink); font-weight: 600; margin-top: 8px; }
+.native-draft pre { overflow: auto; max-height: 420px; padding: 14px; background: var(--code-bg); color: var(--code-text); font: 12px/1.6 var(--mono); border-radius: 8px; }
+.native-caller { border-top: 1px solid var(--border); padding: 10px 0; margin-top: 8px; }
+.native-draft small { display: block; color: var(--muted); }
+.native-promotion { margin: 12px 0; padding: 14px; border-radius: 10px; border: 1px solid var(--border); }
+.native-promotion .native-spec, .native-promotion form { margin-top: 12px; }
+.native-promotion form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.native-promotion input[type=password] { width: 200px; }
+.native-promotion code { font-size: 12px; }
+.device-evidence { padding: 14px 0; margin: 12px 0; border-block: 1px solid var(--border); }
+.device-evidence small { font-family: var(--mono); margin-top: 6px; }
+
+.native-feedback { margin: 16px 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+.native-feedback details { margin: 10px 0; }
+.native-feedback summary { cursor: pointer; overflow-wrap: anywhere; }
+.native-feedback .native-note { white-space: pre-line; }
+.native-feedback .native-issue > summary { color: var(--accent, #4f46e5); font-weight: 600; }
+.native-feedback fieldset { min-width: 0; border: 1px solid var(--border); border-radius: 8px; margin: 12px 0; padding: 12px; }
+.native-feedback label { display: block; margin: 10px 0; font-size: 13px; }
+.native-feedback .input { display: block; width: 100%; margin-top: 5px; padding: 8px; box-sizing: border-box; }
+.native-feedback textarea { min-height: 64px; resize: vertical; }
+.native-feedback .select { max-width: 100%; }
+
+.native-flow { display: grid; gap: 3px; padding-top: 14px; }
+.native-flow p { margin: 0 0 3px; }
+.native-flow small { font: 12px/1.6 var(--mono); }

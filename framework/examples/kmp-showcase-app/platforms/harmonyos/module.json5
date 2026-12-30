@@ -1,0 +1,11 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "KMP Showcase Checkout HarmonyOS NEXT Entry Ability",
+    "mainElement": "EntryAbility",
+    "deviceTypes": ["phone", "tablet"],
+    "deliveryWithInstall": true,
+    "installationFree": false
+  }
+}

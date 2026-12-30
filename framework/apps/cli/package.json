@@ -1,0 +1,19 @@
+{
+  "name": "@client-agent-os/cli",
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "bin": {
+    "aos": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@client-agent-os/cli-drivers": "workspace:*",
+    "@client-agent-os/core-types": "workspace:*",
+    "@client-agent-os/durable-engine": "workspace:*",
+    "@client-agent-os/mcp-connectors": "workspace:*",
+    "@client-agent-os/stack-pack-kmp-ohos": "workspace:*"
+  }
+}

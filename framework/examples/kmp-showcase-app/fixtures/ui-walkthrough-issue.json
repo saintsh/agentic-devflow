@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "bundleId": "ui-walk-ohos-0042",
+  "kind": "ui_walkthrough",
+  "title": "鸿蒙端结算卡片圆角与超长标题溢出走查问题",
+  "description": "设计师走查反馈：结算卡片圆角应使用 DesignTokens.Radius.md (12dp)，且商品标题超过两行时需要 TextOverflow.Ellipsis 省略号截断。",
+  "platform": "harmonyos",
+  "osVersion": "HarmonyOS NEXT 5.0",
+  "deviceModel": "HUAWEI Mate 70 Pro",
+  "theme": "light",
+  "fontScale": 1.3,
+  "route": "checkout/summary",
+  "moduleHint": "shared/checkout",
+  "stateSnapshot": {
+    "itemsCount": 2,
+    "totalCents": 25800
+  },
+  "uiNodeRef": {
+    "testTag": "checkout.screen.summary_card",
+    "composableName": "CheckoutSummaryCard",
+    "sourceFile": "shared/src/commonMain/kotlin/com/showcase/checkout/CheckoutScreen.kt",
+    "sourceLine": 19,
+    "tokensUsed": ["DesignTokens.Colors.surfaceCard", "DesignTokens.Radius.sm"]
+  },
+  "figmaFrameUrl": "https://www.figma.com/design/demo/checkout?node-id=104-882"
+}
