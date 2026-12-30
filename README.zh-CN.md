@@ -3,18 +3,36 @@
 [![CI](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml)
 [English](README.md) · [快速开始](#快速开始) · [接入自己的项目](#接入自己的项目) · [预览版说明](docs/preview.md#中文说明) · [Apache-2.0](LICENSE)
 
-**修复之后，让 QA 看清原来的失败用例有没有重跑，手里的包是不是这次测过的版本。**
+**修复后，让 QA 看清失败用例有没有重跑，手里的包是不是测过的那一版。**
 
-Agentic DevFlow 按 YAML 在本地运行构建和测试。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。工作台把退回意见和对应文件关联起来，换包后 QA 和设计重新验收。
+Agentic DevFlow 按 YAML 在本地运行检查。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。先在 Web 工作台体验一次退回和换包，再用 CLI 接入已有项目。
 
-**v0.2.0-preview.1** · macOS 和 Linux 源码预览版 · 需要 Node.js 22 及以上和 Git · 体验示例无需模型账号或设备 SDK
+**v0.3.0-preview.1** · 源码预览版 · macOS 和 Linux · 需要 Node.js 22 及以上和 Git · [上一版发布记录](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
 
 ## 快速开始
 
-在仓库或源码压缩包的解压目录中，运行[换包复验示例](examples/retest/demo.mjs)。
+在仓库根目录或源码包解压后的目录执行。
 
 ```sh
 npm ci
+npm start
+```
+
+打开[收件箱](http://127.0.0.1:4310/inbox)或终端打印的地址。首次启动会安装 Web 依赖。工作台沿用 **ClientAgentOS** 名称和中文界面。
+
+1. 打开 **BUG-201**，点击「复测通过并关闭」，再点「确认关闭」。
+2. 回收件箱打开 **UI-101**，点击「退回并自动修复」，填写并提交走查意见。
+3. 回到收件箱。模拟换包后，**BUG-201** 重新进入 QA 待复测，旧包的结论不会沿用。
+
+![Web 工作台收件箱，左侧可切换工作视角，右侧列出 QA 复测与设计复验待办](docs/workspace.png)
+
+默认演练使用合成数据，服务端状态保存在内存中。这里的自动修复和发布都是模拟操作，不调用模型、设备或发布服务。按 Ctrl+C 停止。要看真实检查结果，依次执行 `npm run demo` 和 `npm start -- --latest-demo`，在任务中心只读查看。[运行模式与限制](docs/workspace.md#中文操作指南)
+
+### 用 CLI 复验替换包
+
+运行[换包复验示例](examples/retest/demo.mjs)。示例真实执行检查，使用预设的 QA 反馈，在独立报告阅读器中查看结果。
+
+```sh
 npm run demo:retest
 ```
 
@@ -24,7 +42,7 @@ npm run demo:retest
 2. **换包 #102** 使用已知修复，并补上空购物车回归用例。DevFlow 重跑原有两项检查，执行新用例，最后核对交付文件。
 3. 选择「空购物车回归检查」查看结果，再进入「构建验收」，查看还需要谁确认。
 
-![DevFlow 工作台展示模拟 QA 退回原因、换包记录和新增空购物车回归检查的结果](docs/retest.zh-CN.png)
+[查看独立报告阅读器截图](docs/retest.zh-CN.png)
 
 ### 继续体验其他工作流
 
@@ -33,7 +51,7 @@ npm run demo:retest
 | 想验证什么 | 运行命令 | 预期结果 |
 | --- | --- | --- |
 | [Web 路由和 API](examples/quickstart) | `npm run demo` | 网页链接和 App 深链指向同一商品，API 返回商品信息或 HTTP 404。两项测试均在本地执行。 |
-| 查看刚才的结果 | `npm run workbench -- --latest-demo` | 打开打印的本机地址，查看耗时和退出码。按 Ctrl+C 停止服务。 |
+| 在报告阅读器中查看结果 | `npm run workbench -- --latest-demo` | 打开打印的本机地址，查看耗时和退出码。按 Ctrl+C 停止服务。 |
 | 复现一次失败 | `npm run demo:failure` | 空购物车检查按预期失败，CLI 返回退出码 1。 |
 | 观察自动复验 | `npm run demo:repair` | 测试替身修改临时副本，CLI 重新执行全部检查，不调用模型。 |
 | 查看[已录制的修复演示](docs/workbench.zh-CN.png) | `npm run workbench` | 选择首次失败的检查，点击「复验」，跳转到同一条检查的第二轮结果。 |
@@ -76,16 +94,24 @@ ANDROID_SERIAL=emulator-5554 npm run preflight:android -- \
 
 ## 接入自己的项目
 
-在 DevFlow 源码目录执行 `npm link`，即可在终端使用 `amw`。进入可信项目后，选择模板，先查看计划再执行。初始化会保留已有文件。
+在 DevFlow 源码目录执行 `npm ci` 和 `npm link`，即可在终端使用 `amw`。进入已有项目后，先预览自动识别的检查项。识别时只读本地配置，不运行脚本，也不安装依赖。
 
 ```sh
 amw --version
-amw init --template node
+amw init --auto --dry-run
+amw init --auto
 amw plan
+```
+
+确认 YAML、脚本和依赖都可信，再在已装好项目依赖的环境执行。
+
+```sh
 amw run
 ```
 
-Node.js 模板执行项目的 `npm test`。Android 项目可用 `amw init --template android` 或 `amw init` 生成 Gradle 单元测试和调试包构建步骤。也可以自行编写 `amw.yaml`。
+[自动接入](docs/onboarding.md#中文操作指南)识别 Node.js 脚本、Android 应用模块和 Kotlin Multiplatform 默认 JVM 测试任务。有多个目标时，按提示加上 `--target :app` 等选项。已有文件不会被覆盖。
+
+v0.3 继续兼容 v0.2 的手动模板。`amw init --template node` 生成 `npm test`，`amw init` 仍生成 Android 模板。也可以自己编写 `amw.yaml`。
 
 ```yaml
 name: Check and build

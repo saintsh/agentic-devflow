@@ -1,0 +1,202 @@
+{
+  "release": {
+    "gateReport": {
+      "version": "v2.4.0-rc.1",
+      "passed": true,
+      "blockersCount": 0,
+      "findings": [
+        {
+          "platform": "android",
+          "gate": "binary_size",
+          "passed": true,
+          "severity": "info",
+          "message": "AAB size 29.1MB (delta +0.7MB, cap +2.5MB)"
+        },
+        {
+          "platform": "android",
+          "gate": "cold_start",
+          "passed": true,
+          "severity": "info",
+          "message": "Cold-start P90 845ms (delta +25ms, cap +120ms)"
+        },
+        {
+          "platform": "android",
+          "gate": "jank_fps",
+          "passed": true,
+          "severity": "info",
+          "message": "Jank frame ratio 1.4% (cap 3%)"
+        },
+        {
+          "platform": "android",
+          "gate": "privacy_compliance",
+          "passed": true,
+          "severity": "info",
+          "message": "Privacy & SDK compliance scan clean (0 unapproved permissions/SDKs)."
+        },
+        {
+          "platform": "android",
+          "gate": "smoke_test",
+          "passed": true,
+          "severity": "info",
+          "message": "Device-farm smoke suite PASSED."
+        },
+        {
+          "platform": "ios",
+          "gate": "binary_size",
+          "passed": true,
+          "severity": "info",
+          "message": "IPA size 34.6MB (delta +0.6MB, cap +2.5MB)"
+        },
+        {
+          "platform": "ios",
+          "gate": "cold_start",
+          "passed": true,
+          "severity": "info",
+          "message": "Cold-start P90 755ms (delta +15ms, cap +120ms)"
+        },
+        {
+          "platform": "ios",
+          "gate": "jank_fps",
+          "passed": true,
+          "severity": "info",
+          "message": "Jank frame ratio 0.9% (cap 3%)"
+        },
+        {
+          "platform": "ios",
+          "gate": "privacy_compliance",
+          "passed": true,
+          "severity": "info",
+          "message": "Privacy & SDK compliance scan clean (0 unapproved permissions/SDKs)."
+        },
+        {
+          "platform": "ios",
+          "gate": "smoke_test",
+          "passed": true,
+          "severity": "info",
+          "message": "Device-farm smoke suite PASSED."
+        },
+        {
+          "platform": "harmonyos",
+          "gate": "binary_size",
+          "passed": true,
+          "severity": "info",
+          "message": "HAP size 23.4MB (delta +0.6MB, cap +2.5MB)"
+        },
+        {
+          "platform": "harmonyos",
+          "gate": "cold_start",
+          "passed": true,
+          "severity": "info",
+          "message": "Cold-start P90 815ms (delta +25ms, cap +120ms)"
+        },
+        {
+          "platform": "harmonyos",
+          "gate": "jank_fps",
+          "passed": true,
+          "severity": "info",
+          "message": "Jank frame ratio 1.2% (cap 3%)"
+        },
+        {
+          "platform": "harmonyos",
+          "gate": "privacy_compliance",
+          "passed": true,
+          "severity": "info",
+          "message": "Privacy & SDK compliance scan clean (0 unapproved permissions/SDKs)."
+        },
+        {
+          "platform": "harmonyos",
+          "gate": "smoke_test",
+          "passed": true,
+          "severity": "info",
+          "message": "Device-farm smoke suite PASSED."
+        }
+      ]
+    },
+    "rollouts": [
+      {
+        "version": "v2.4.0-rc.1",
+        "platforms": [
+          "android",
+          "ios",
+          "harmonyos"
+        ],
+        "stagePct": 1,
+        "status": "ROLLING",
+        "activeFeatureFlags": {
+          "checkout_coupon_stacking": true,
+          "ohos_skiko_fast_surface": true
+        }
+      }
+    ],
+    "feedbackClusters": [
+      {
+        "clusterId": "cluster-checkout_coupon",
+        "theme": "结算与优惠券计算体验",
+        "platforms": [
+          "ios",
+          "harmonyos"
+        ],
+        "ticketCount": 2,
+        "avgRating": 2,
+        "suggestedPriority": "P0",
+        "sampleQuotes": [
+          "[app_store] 输入优惠券提交超时后再换一张券，页面还残留上次的错误提示。",
+          "[support_ticket] 大额优惠券抵扣后总价展示刷新慢，希望增加明确折扣明细。"
+        ],
+        "proposedSpecTitle": "优化三端结算页优惠券叠加规则与错误态清晰反馈"
+      },
+      {
+        "clusterId": "cluster-ui_accessibility",
+        "theme": "大字体/深色模式与多机型适配",
+        "platforms": [
+          "harmonyos",
+          "ios"
+        ],
+        "ticketCount": 2,
+        "avgRating": 2.5,
+        "suggestedPriority": "P1",
+        "sampleQuotes": [
+          "[huawei_appgallery] 鸿蒙 Mate 70 开 1.3 倍大字体后，结算页商品标题被截断看不全且底部贴近手势条。",
+          "[app_store] 深色模式下卡片圆角和对比度跟设计规范略有差异。"
+        ],
+        "proposedSpecTitle": "补齐三端 1.3x 系统大字体与全面屏底部安全区适配契约"
+      },
+      {
+        "clusterId": "cluster-stability_perf",
+        "theme": "稳定性、冷启动与流畅度劣化",
+        "platforms": [
+          "android"
+        ],
+        "ticketCount": 1,
+        "avgRating": 1,
+        "suggestedPriority": "P0",
+        "sampleQuotes": [
+          "[google_play] 弱网下快速连点下单按钮偶发卡顿和重复弹窗。"
+        ],
+        "proposedSpecTitle": "三端高频场景内存与渲染帧率专项治理（含鸿蒙/iOS 滚动优化）"
+      }
+    ]
+  },
+  "roi": {
+    "metrics": {
+      "totalRuns": 0,
+      "autonomousResolvedCount": 0,
+      "autonomousResolutionRatePct": 0,
+      "l4ZeroTouchCount": 0,
+      "l3QaDirectCount": 0,
+      "l2RndReviewCount": 0,
+      "escalatedCount": 0,
+      "antiHackBlockedCount": 0,
+      "fallbackRecoveredCount": 0,
+      "distilledPitfallsCount": 0,
+      "contextNodesCount": 0,
+      "estimatedSavedDevHours": 0,
+      "estimatedApiCostUsd": 0
+    },
+    "pitfalls": [],
+    "graph": {
+      "nodes": [],
+      "edges": []
+    }
+  }
+}

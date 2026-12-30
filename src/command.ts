@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { closeSync, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Step } from './workflow.js';
@@ -23,12 +23,22 @@ export async function execute(step: Step, cwd: string, dir: string, log: string,
     tail = (tail + chunk.toString()).slice(-4000);
   }
   try {
-    const child = spawn(executable!, args, {
-      cwd, detached: group, shell: false, env: {
-        ...process.env, AMW_RUN_DIR: dir, AMW_GATE_DIR: gate?.dir, AMW_GATE_ARTIFACT: gate?.artifact,
-      },
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
+    // Some launch failures (e.g. ENOEXEC on macOS) throw before a child exists.
+    // Record them as setup errors, just like an asynchronous ENOENT.
+    let child: ChildProcessWithoutNullStreams;
+    try {
+      child = spawn(executable!, args, {
+        cwd, detached: group, shell: false, env: {
+          ...process.env, AMW_RUN_DIR: dir, AMW_GATE_DIR: gate?.dir, AMW_GATE_ARTIFACT: gate?.artifact,
+        },
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+    } catch (error) {
+      const cause = error as NodeJS.ErrnoException;
+      const hint = cause.code === 'ENOEXEC' ? ' Check the executable format and installation.' : '';
+      capture(Buffer.from(`${cause.message}${hint}\n`));
+      return { status: 'error', code: null, durationMs: Date.now() - start, tail };
+    }
     let status: Outcome['status'] | undefined;
     let escalation: NodeJS.Timeout | undefined;
     function signal(sig: NodeJS.Signals) {

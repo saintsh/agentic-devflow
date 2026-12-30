@@ -93,6 +93,16 @@ test('a missing executable is reported without asking for an edit', t => {
   assert.deepEqual(p.report().entries.map(e => e.status), ['error']);
 });
 
+test('a synchronous process launch failure leaves an actionable step and never asks for a repair', t => {
+  // A single oversized argument exceeds the macOS and Linux process argument limits.
+  const p = project(t, [{ name: 'Check', run: ['node', '-e', ' '.repeat(2 * 1024 * 1024)] }, ok]);
+  assert.equal(p.invoke('run', '--repair').status, 1);
+  const r = p.report();
+  assert.equal(r.status, 'failed');
+  assert.deepEqual(r.entries.map(e => [e.kind, e.status, e.code]), [['check', 'error', null]]);
+  assert.match(r.read(r.entries[0]), /E2BIG/);
+});
+
 test('timeouts are recorded separately and never trigger repair', t => {
   const p = project(t, [{ name: 'wait', run: ['node', '-e', 'setInterval(()=>{}, 10000)'], timeout: 1 }]);
   assert.equal(p.invoke('run', '--repair').status, 1);
