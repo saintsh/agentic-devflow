@@ -2,7 +2,7 @@
 
 [中文操作指南](#中文操作指南) · [Manual workflow](../README.md#use-your-own-project) · [Build review](build-review.md)
 
-Available in the v0.3 source preview. The [v0.2 release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1) supports the manual templates.
+Automatic setup is available from v0.3 onward. The [v0.2 release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1) supports the manual templates.
 
 ## Preview, save, review
 

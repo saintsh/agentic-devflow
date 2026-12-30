@@ -90,6 +90,11 @@ export function readReport(text) {
       next = result === 'passed' ? 'check' : result === 'failed' && attempt === 1 ? 'repair' : 'stop';
     }
     const entry = { kind, name, attempt, status: result, code, durationMs, check };
+    if (item.fileScope !== undefined) {
+      requireValid((kind === 'repair' || (kind === 'task' && name === 'Codex feedback fix')) &&
+        ((item.fileScope === 'matched' && result === 'passed') || (item.fileScope === 'blocked' && result === 'error')));
+      entry.fileScope = item.fileScope;
+    }
     if (item.artifactError !== undefined) {
       requireValid(item.artifactError === 'unchanged' && kind === 'check' && result === 'error' &&
         name === 'AMW · Inspect build artifact' && code === null);
@@ -128,17 +133,28 @@ export function readReport(text) {
     if (gates.length) requireValid(gates.at(-1) === entries.at(-2) && gates.at(-1).gate.sha256 === report.build.sha256);
   }
   if (data.retest !== undefined) {
-    const { from, roles, requestSha256 } = data.retest ?? {};
+    const { from, roles, requestSha256, originalChecks } = data.retest ?? {};
     const prior = readBuild(from);
     const next = report.build;
     requireValid(next && prior.ticket === next.ticket && prior.platform === next.platform &&
       prior.number !== next.number && prior.id !== next.id && prior.sha256 !== next.sha256);
+    if (phase === 2) {
+      // A repaired retest needs both the rejected measurement and a different, verified file.
+      requireValid(gates.length === 2 && gates[0].status === 'failed' && gates[0].gate.sha256 &&
+        gates[0].gate.sha256 !== next.sha256);
+    }
     requireValid(typeof from.startedAt === 'string' && Number.isFinite(Date.parse(from.startedAt)) &&
       new Date(from.startedAt).toISOString() === from.startedAt && from.startedAt < startedAt);
     requireValid(Array.isArray(roles) && roles.length >= 1 && roles.length <= 2 &&
       new Set(roles).size === roles.length && roles.every(r => r === 'qa' || r === 'design'));
     requireValid(typeof requestSha256 === 'string' && /^[a-f0-9]{64}$/.test(requestSha256));
     report.retest = { from: { ...prior, startedAt: from.startedAt }, roles, requestSha256 };
+    // Old reports have no scope map. Do not guess which steps were added.
+    if (originalChecks !== undefined) {
+      requireValid(Array.isArray(originalChecks) && originalChecks.length > 0 &&
+        originalChecks.every((n, i) => Number.isSafeInteger(n) && n > (originalChecks[i - 1] ?? 0) && n < last.check));
+      report.retest.originalChecks = originalChecks;
+    }
   }
   return report;
 }

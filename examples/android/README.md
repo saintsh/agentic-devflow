@@ -17,9 +17,9 @@ Open `report.json` at the printed path. The same folder contains the command log
 
 In a disposable checkout, duplicate the line `counter.increment();` inside the click listener in [MainActivity.java](app/src/main/java/dev/amw/counter/MainActivity.java). Rerun the workflow. The unit tests and APK build should still pass, and the UI check should fail. Remove the duplicate and rerun to verify the fix. To try an agent repair instead, review the [agent usage notes](../../README.md#review-before-running) and add `--repair` to the command.
 
-## Run all five preflight checks
+## Run all six preflight checks
 
-Use [the preflight workflow](../../docs/preflight.md) to automate the display changes, exercise both tap positions and rotation, and check both system bar margins. It saves six screenshots per completed attempt. The manual command below remains available for a single layout check.
+Use [the preflight workflow](../../docs/preflight.md) to automate the display changes, exercise both tap positions and rotation, check both system bar margins and measure the visible counter text. It saves six screenshots per completed attempt. The manual command below remains available for a single layout check.
 
 ## Check a compact landscape window
 
@@ -38,7 +38,7 @@ Wait for the orientation change before starting the run. DevFlow saves `layout.p
 
 ## 中文说明
 
-[五项提测前检查](../../docs/preflight.md)可以自动切换模拟器显示设置、执行两次独立点击和旋转测试，并测量上下系统栏间距。下方的手动流程仍可单独运行。
+[六项提测前检查](../../docs/preflight.md)可以自动切换模拟器显示设置、执行两次独立点击和旋转测试，并测量上下系统栏间距和计数文字的可见像素行数。下方的手动流程仍可单独运行。
 
 先准备一个独立、已解锁的 Android 模拟器。示例会安装或覆盖调试应用 `dev.amw.counter` 并截图。在仓库根目录执行 `npm ci`，再用 `adb devices` 查到模拟器序列号，替换上面命令中的示例编号。请确保已配置 JDK 17、Gradle 9.4.1、Android SDK 36 和 `ANDROID_HOME`。
 

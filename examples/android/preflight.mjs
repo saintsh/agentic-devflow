@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { measureLayout } from './layout.mjs';
+import { counterRows, measureLayout, minimumCounterRows } from './layout.mjs';
 
 const { ANDROID_SERIAL: serial, AMW_GATE_DIR: dir } = process.env;
 const pkg = 'dev.amw.counter';
@@ -84,7 +84,9 @@ async function capture(name) {
     throw new Error('Screen geometry changed during the gate');
   }
   writeFileSync(join(dir, name + '.png'), image, { mode: 0o600, flag: 'wx' });
-  return { xml, count };
+  const rows = name === 'initial' || name === 'back'
+    ? counterRows(label, adb('exec-out', 'screencap')) : undefined;
+  return { xml, count, rows };
 }
 
 function start() {
@@ -128,6 +130,8 @@ async function measure() {
       `Rotate and return · ${center.count} → ${portrait.count} → ${back.count} (must persist)`),
     result('design.title', top >= 0, `Title to status bar · ${top} px (minimum 0)`),
     result('design.button', bottom >= 0, `Button to navigation bar · ${bottom} px (minimum 0)`),
+    result('design.counter_text', Math.min(first.rows, back.rows) >= minimumCounterRows,
+      `Visible counter text before/after rotation · ${first.rows}/${back.rows} rows (minimum ${minimumCounterRows} each, reference 52 sp at 200% font)`),
   ];
 }
 

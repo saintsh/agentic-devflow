@@ -1,6 +1,6 @@
 {
   "name": "agentic-devflow",
-  "version": "0.3.0-preview.1",
+  "version": "0.4.0-preview.1",
   "description": "Run local checks, verify optional Codex fixes with the same tests, and share a retest checklist.",
   "license": "Apache-2.0",
   "repository": {
@@ -10,7 +10,7 @@
   "type": "module",
   "bin": { "amw": "dist/cli.js" },
   "engines": { "node": ">=22" },
-  "files": ["dist", "README.zh-CN.md"],
+  "files": ["dist", "README.zh-CN.md", "workbench/inputs.mjs", "workbench/report.mjs", "workbench/build-review.mjs"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepare": "npm run build",

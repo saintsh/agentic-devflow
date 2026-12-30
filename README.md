@@ -7,11 +7,11 @@
 
 Agentic DevFlow runs local checks from YAML, can ask Codex for one repair and repeats the original checks. Try the handoff in the Web Workbench, then run checks on your own project with the CLI.
 
-**v0.3.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · [Previous release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
+**v0.4.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · [What changed](docs/preview.md)
 
 ## Quick start
 
-From the source directory, start the Web Workbench.
+In the source checkout or extracted ZIP, start the Web Workbench. No model account or Android tools are needed for either demo.
 
 ```sh
 npm ci
@@ -28,21 +28,27 @@ Open [the inbox](http://127.0.0.1:4310/inbox) or the address printed in the term
 
 The rehearsal uses synthetic data and in-memory state. It runs no model, device or deployment. Press Ctrl+C to stop. For real results, run `npm run demo` followed by `npm start -- --latest-demo` to inspect the steps as read-only tasks. [Modes, data handling and limits](docs/workspace.md)
 
-### Retest a replacement build with the CLI
+### Check a replacement build in the task center
 
-Run the [retest demo](examples/retest/demo.mjs) to try real checks with scripted feedback in the separate report viewer.
+Stop the inbox with Ctrl+C. Run the following command and open the printed URL. If the port is busy, append `--port 0`.
 
 ```sh
-npm run demo:retest
+npm start -- --retest-demo
 ```
 
-Open the `Workbench.html` path printed by the last command in a Chromium browser. The demo uses a disposable Git project.
+The [demo](examples/retest/demo.mjs) runs real checks in a disposable Git project. QA feedback and the code change are scripted. The four read-only tasks show how **#102** replaces **#101**.
 
-1. **Build #101** passes the syntax and full-cart checks. Simulated QA finds that an empty cart goes to checkout.
-2. **Build #102** includes a known fix and a new regression test. DevFlow runs both original checks, the new test and a file identity check.
-3. Select **Empty cart regression** to inspect the result, then **Build review** to see what still needs a human decision.
+1. Two `原清单` tasks repeat the syntax and full-cart checks that passed on #101.
+2. Search for `本轮新增` to isolate **Empty cart regression**. The new test checks the case QA returned.
+3. Clear the search. The last task checks the replacement file. Both roles still need to review it.
 
-[Report viewer showing the simulated QA return, the replacement build and the passing empty-cart regression](docs/retest.png)
+For an offline exercise, `npm run demo:retest` also generates a separate [report viewer](docs/retest.png).
+
+### Retest directly from QA or design feedback
+
+With the [linked CLI](docs/onboarding.md), run `amw plan --report first/report.json --feedback qa.json --feedback design.json` from a project with an `amw.yaml`. One feedback file is enough if it includes a return. Review the private notes, original steps and additional checks before [running the replacement](docs/retest.md#direct-retest).
+
+For a [measured retest](docs/retest.md#optional-repair), add `--repair` to `run` on a clean checkout with a final gate. A confirmed failure can trigger one Codex edit and a full rerun. Use [`--fix-file`](docs/retest.md#review-the-changed-files) to stop before rerunning checks if edits exceed the selected files. The [Android example](docs/preflight.md) checks that fixing button overlap also preserves readable counter text.
 
 ### Try another workflow
 
@@ -82,7 +88,7 @@ Reviewers can work offline without Node.js. Generate `dist/AMW-Workbench.html` w
 
 ### Android preflight
 
-A counter can respond to taps while its button overlaps the navigation bar. The [Android workflow](docs/preflight.md) exercises center and lower-edge taps, rotation and two system bar margins. It compares the installed APK with the proposed handoff file.
+A counter can respond to taps while its button overlaps the navigation bar. The [Android workflow](docs/preflight.md) exercises center and lower-edge taps, rotation, both system bar margins and visible counter text. It compares the installed APK with the proposed handoff file.
 
 Follow the [Android setup](examples/android/README.md) first. Replace the serial with a dedicated, unlocked API 36 emulator using English and gesture navigation. The example replaces the sample app and temporarily changes display settings.
 
@@ -94,7 +100,7 @@ ANDROID_SERIAL=emulator-5554 npm run preflight:android -- \
 
 ## Use your own project
 
-After `npm ci`, run `npm link` in this checkout to put `amw` on your PATH. In an existing project, preview the checks first. Detection reads local manifests without running scripts or installing dependencies.
+After `npm ci`, use `node /absolute/path/to/devflow/dist/cli.js` in place of `amw` below, or run `npm link` in the DevFlow directory to add `amw` to your PATH. Switch to your project. If it already has `amw.yaml`, go straight to `amw plan`. Otherwise preview the checks first. Detection reads local manifests without running scripts or installing dependencies.
 
 ```sh
 amw --version
@@ -111,7 +117,7 @@ amw run
 
 [Automatic setup](docs/onboarding.md) recognizes Node.js scripts, Android application modules and the default Kotlin Multiplatform JVM test task. Multiple targets require a choice such as `--target :app`. Existing files are never overwritten.
 
-The [published v0.2 preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1) uses manual templates. They still work in this checkout. Use `amw init --template node` for `npm test` or `amw init` for the Android starter. You can also write your own `amw.yaml`.
+Manual templates remain available. Use `amw init --template node` for `npm test` or `amw init` for the Android starter. You can also write your own `amw.yaml`.
 
 ```yaml
 name: Check and build

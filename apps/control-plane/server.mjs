@@ -59,8 +59,13 @@ function rollout(release, op, body) {
   return { rollout: r };
 }
 
-export async function preview({ port = 0, report } = {}) {
+export async function preview({ port = 0, report, retestDemo = false } = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid port');
+  if (retestDemo) {
+    if (report !== undefined) throw new Error('Choose a single report');
+    const { runRetestDemo } = await import('../../examples/retest/demo.mjs');
+    report = (await runRetestDemo()).file;
+  }
   const input = report ? loadSnapshot(report) : null;
   const workspace = new Workspace(input);
   const { index, files } = assets();
@@ -163,17 +168,19 @@ export async function preview({ port = 0, report } = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const { values } = parseArgs({ options: { port: { type: 'string' }, report: { type: 'string' },
-      'latest-demo': { type: 'boolean' } } });
-    if (values.report !== undefined && (!values.report.trim() || values['latest-demo'])) throw Error('Choose a single report');
+      'latest-demo': { type: 'boolean' }, 'retest-demo': { type: 'boolean' } } });
+    const retestDemo = values['retest-demo'];
+    if ((values.report !== undefined && (!values.report.trim() || values['latest-demo'] || retestDemo)) ||
+        (values['latest-demo'] && retestDemo)) throw Error('Choose one of --report, --latest-demo or --retest-demo');
     const report = values['latest-demo'] ? latestDemo() : values.report;
-    const service = await preview({ port: Number(values.port ?? 4310), report });
-    console.log(report ? 'DevFlow · Local CLI report, read-only' : 'DevFlow · 本地演示，停止后清空 · In-memory demo');
+    const service = await preview({ port: Number(values.port ?? 4310), report, retestDemo });
+    console.log(report || retestDemo ? 'DevFlow · Local CLI report, read-only' : 'DevFlow · 本地演示，停止后清空 · In-memory demo');
     console.log(service.entry);
     const stop = async () => { await service.close(); process.exit(0); };
     process.once('SIGINT', stop);
     process.once('SIGTERM', stop);
   } catch (err) {
-    console.error(err.code === 'EADDRINUSE' ? 'Port in use. Try npm start -- --port 4311' : err.message);
+    console.error(err.code === 'EADDRINUSE' ? 'Port in use. Append --port 0 to the startup arguments for a free port.' : err.message);
     process.exitCode = 1;
   }
 }
