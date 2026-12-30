@@ -8,6 +8,7 @@ From the source checkout or extracted archive, install with `npm ci`. The first 
 | --- | --- |
 | `npm start` | Open the inbox with synthetic cases. Switch roles, confirm a draft, return an item and check that a replacement needs fresh decisions. |
 | `npm start -- --port 4311` | Same rehearsal on a different loopback port if 4310 is occupied. |
+| `npm start -- --retest-demo` | Create a fresh sample project, run checks for #101 and #102, then serve that exact read-only result. Search for `本轮新增`. |
 | `npm run demo` then `npm start -- --latest-demo` | Run real local Web and API tests. Follow the printed URL into the task center. |
 | `npm start -- --report path/to/report.json` | Inspect one completed CLI run. Reopen after a rerun. The server rejects writes and incomplete reports. |
 | `npm run workbench -- --latest-demo` | Open the separate bilingual report viewer. Use that viewer for step comparisons, Markdown exports and [build review](build-review.md). |
@@ -21,6 +22,7 @@ From the source checkout or extracted archive, install with `npm ci`. The first 
 | 想做的事 | 操作 |
 | --- | --- |
 | 演练交接 | `npm start` 后打开收件箱。按[快速开始](../README.zh-CN.md#快速开始)依次操作 BUG-201 和 UI-101。端口占用时使用 `npm start -- --port 4311`。 |
+| 查看换包复验 | 执行 `npm start -- --retest-demo`，在临时工程里检查 #101 和 #102。只读加载刚生成的报告，搜索「本轮新增」。 |
 | 核对真实检查 | 执行 `npm run demo`，再执行 `npm start -- --latest-demo`。按终端地址打开任务中心，查看步骤、耗时和状态。 |
 | 查看指定报告 | `npm start -- --report path/to/report.json` 只读加载一个已结束的运行。重跑后需重新启动。 |
 | 交付复验材料 | 使用独立的双语报告阅读器 `npm run workbench -- --latest-demo`，查看两次尝试、导出清单或执行[构建验收](build-review.md#中文操作指南)。 |

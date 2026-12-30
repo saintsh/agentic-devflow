@@ -6,14 +6,14 @@
 
 ```sh
 npm ci
-npm run demo:retest
+npm start -- --retest-demo
 ```
 
-Open the printed `Workbench.html`. In a disposable Git project, #101 passes syntax and full-cart tests. A simulated QA check catches an empty cart opening checkout. The demo applies a known edit and adds the missing regression test to #102. The two original checks and the new one run through the CLI. Both human decisions start empty. The demo uses no model, device or reviewer account.
+Open the printed local address to see four tasks for #102. To generate a separate offline exercise, use `npm run demo:retest`. In a disposable Git project, #101 passes syntax and full-cart tests. A simulated QA check catches an empty cart opening checkout. The demo applies a known edit and adds the missing regression test to #102. The two original checks and the new one run through the CLI. Both human decisions start empty. The demo uses no model, device or reviewer account.
 
 ## Direct retest
 
-With the development CLI, use a passing [build report](build-review.md) and one or two feedback exports from that build. Run these commands in the project with the trusted `amw.yaml`. Replace the paths and build number with your own. Use `-f` on both commands if the replacement workflow is different.
+With the v0.4 CLI, use a passing [build report](build-review.md) and one or two feedback exports from that build. Run these commands in the project with the trusted `amw.yaml`. Replace the paths and build number with your own. Use `-f` on both commands if the replacement workflow is different.
 
 ```sh
 amw plan --report first/report.json --feedback qa.json --feedback design.json
@@ -31,7 +31,7 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 
 ### Optional repair
 
-The development CLI accepts these options with either input format. Review `plan`, your scripts and the selected device first. Model calls may send project context to Codex and modify local files. Keep logs and feedback private.
+The v0.4 CLI accepts these options with either input format. Review `plan`, your scripts and the selected device first. Model calls may send project context to Codex and modify local files. Keep logs and feedback private.
 
 | Options on `run` | When Codex edits | Conditions |
 | --- | --- | --- |
@@ -49,6 +49,24 @@ ANDROID_SERIAL=emulator-5554 amw run -f retest.yaml \
 ```
 
 The gate must measure the selected artifact. Earlier failures, unavailable evidence or a package mismatch stop the run before repair. After a successful edit, **all steps run again**. A second failure ends the run. A passing retest requires different bytes from both the returned file and the failed attempt. Compare `gate-1/` and `gate-2/` next to the report. Inspect the diff, including test integrity, and rebuild the reviewed commit without either option. QA and design still decide on the new file. A changed digest alone cannot prove a code fix.
+
+### Review the changed files
+
+If you know where the fix belongs, add `--fix-file` for each permitted file. Preview the same selection on `plan` and `run`. Supply each path relative to the workflow directory. This example assumes a clean checkout of the clean returned revision, a trusted Android workflow and a disposable emulator. Inspect the private notes and scripts before running the second command.
+
+```sh
+file=app/src/main/java/dev/amw/counter/MainActivity.java
+amw plan -f retest.yaml --report first/report.json --feedback qa.json --fix-file "$file"
+ANDROID_SERIAL=emulator-5554 amw run -f retest.yaml \
+  --report first/report.json --feedback qa.json \
+  --build 104 --artifact app/build/outputs/apk/debug/app-debug.apk \
+  --fix-feedback --repair --fix-file "$file"
+```
+
+- Select tracked regular files by exact name. The workflow, directories and symlinks are excluded. `run` needs at least one of `--fix-feedback` and `--repair`. The selection is optional and never inferred from feedback.
+- After each successful Codex process, DevFlow checks Git status across the repository. Only unstaged content changes to selected files may continue. An unchanged edit, different HEAD, staged change, deletion, unexpected file or mode change stops the run before checks resume. DevFlow rechecks the snapshot before a further repair and before recording the build.
+- Inspect `git status --short`, `git diff HEAD` and each private `N-file-review.json` beside the report. The inventories are cumulative from the starting commit. They include paths, Git status and digests of matching changes. The report carries only `matched` or `blocked` for the scope check.
+- This check runs **after** the edit. It cannot restrict reads, network activity or writes, and does not cover ignored files or paths outside the repository. A stop leaves edits in place. Use a disposable checkout. Review the actual diff and commit separately before a clean rebuild.
 
 ## Retest with a saved request
 
@@ -91,9 +109,9 @@ If the previous review is in this browser, verify that it matches the request be
 
 ## 中文操作指南
 
-在仓库根目录执行 `npm ci` 和 `npm run demo:retest`，打开打印的 `Workbench.html`。示例在临时 Git 项目里演练空购物车问题。首包通过原检查，模拟 QA 发现漏测，脚本应用已知修复并补上一项回归检查。示例无需 Android SDK 或模型账号。
+在仓库根目录执行 `npm ci` 和 `npm start -- --retest-demo`。打开本机地址，在任务中心查看换包 #102 的四个步骤。示例在临时 Git 工程里运行真实检查，使用模拟 QA 意见和已知修复，无需 Android SDK 或模型账号。另可运行 `npm run demo:retest` 生成独立离线报告。
 
-### 开发版直接复验
+### 直接复验
 
 在含 `amw.yaml` 的工程目录里，指定首包的通过报告和对应的构建验收反馈。下方路径仅为示例。
 
@@ -112,7 +130,7 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 
 ### 按实测结果修复
 
-开发版对直接反馈和独立任务都支持下列选项。先核对 `plan`、本地脚本和所选设备。模型调用可能发送项目上下文、修改本地文件。请妥善保管意见和日志。
+v0.4 对直接反馈和独立任务都支持下列选项。先核对 `plan`、本地脚本和所选设备。模型调用可能发送项目上下文、修改本地文件。请妥善保管意见和日志。
 
 | `run` 选项 | Codex 何时修改 | 运行条件 |
 | --- | --- | --- |
@@ -124,6 +142,15 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 已有候选提交时可参考[上方命令](#optional-repair)，换成自己的路径、包号和专用模拟器序列号。前置步骤失败、测量不完整、测试文件与交付文件不符时，停止执行。修复成功后**从第一步完整重跑**，再次失败即停止。交付文件必须同时区别于退回包和本次测量失败的文件。可在报告旁对照 `gate-1/`、`gate-2/` 中的两轮证据。
 
 先检查代码差异及测试完整性。确认改动后，在干净提交上去掉两个选项重新构建，交给 QA 和设计重新验收。文件摘要变化只能说明字节不同，仍需复核实际行为。
+
+### 审查改动文件
+
+明确修复位置时，可在 `plan` 和 `run` 中重复指定 `--fix-file`，每次指定一个相对工作流目录的文件。参见[上方完整命令](#review-the-changed-files)。示例只允许计数器的 `MainActivity.java` 发生内容变化。执行前要核对反馈、脚本和模拟器编号。
+
+- 选择 Git 已跟踪的普通文件，逐个给出准确名称。不能选择工作流本身、目录或符号链接。复验的 `run` 需同时使用 `--fix-feedback`、`--repair` 或两者。默认不启用范围检查，反馈不能指定允许修改的路径。
+- 每次 Codex 成功退出后，检查整个 Git 仓库。只允许选中文件的未暂存内容变化。没有新改动、切换提交、暂存、删除、修改权限或出现其他变更，均在后续检查开始前停止。再次修复前和生成构建记录前，还会核对文件是否又发生变化。
+- 查看 `git status --short`、`git diff HEAD` 和报告旁的 `N-file-review.json`。每个清单都相对初始提交，含路径、Git 状态和符合条件的变更文件摘要。报告的范围检查仅保留 `matched` 或 `blocked`。
+- 检查发生在修改之后。它不能限制读写或网络访问，也看不到被 Git 忽略的文件和仓库外的变更。停止时保留现场，不自动回滚。建议使用一次性工作副本，复核差异并单独提交，再从干净版本重建。
 
 ### 使用独立复验任务
 

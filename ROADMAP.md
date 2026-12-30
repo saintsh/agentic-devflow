@@ -12,8 +12,8 @@ Agentic DevFlow connects code changes to repeatable checks and a reviewable reco
 | [Build review](docs/build-review.md) | Compare one file with a run, exchange local QA and design notes and retest a replacement. | Local preview |
 | [Team pilot](docs/team-pilot.md) | Package two local builds for QA and design. Compare self-reported handoff time with a similar case. | Tool available locally · human trial pending |
 | [Preflight](docs/preflight.md) | Measure QA interactions and design margins together, compare the tested APK with the proposed handoff and replay the full workflow after one optional repair. | Local Android example |
-| [Direct feedback retest](docs/retest.md#direct-retest) | Merge build-bound returns in memory and identify original and added checks in the Web Workbench. | Local development |
-| [Repair on measured failure](docs/retest.md#optional-repair) | Recheck a clean candidate, request one optional edit for failed measurements and compare two attempts against their artifacts. | Local development |
+| [Direct feedback retest](docs/retest.md#direct-retest) | Merge build-bound returns in memory and identify original and added checks in the Web Workbench. | Source preview |
+| [Repair on measured failure](docs/retest.md#optional-repair) | Recheck a clean candidate, request one optional edit for failed measurements and compare two attempts against their artifacts. Optionally [check edited paths](docs/retest.md#review-the-changed-files). | Source preview |
 | [Retest after review](docs/retest.md) | Export returns, preserve original checks, add regression coverage, reject unchanged packages and start a fresh review. | Local preview with a Git demo |
 | Platform coverage | Add an iOS simulator workflow using Xcode tools and a self-contained Kotlin Multiplatform example. The current detector covers only the default JVM test task in an existing KMP module. | Proposed |
 | Verification and review | Match acceptance criteria to checks, verify independent CI evidence and attach an approved, redacted summary to a pull request. | Proposed |

@@ -1,6 +1,6 @@
-# Agentic DevFlow v0.4.0-dev.1
+# Agentic DevFlow v0.4.0-preview.1
 
-The [published v0.3 preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1) supports saved requests. This development checkout adds [direct feedback retests](retest.md#direct-retest).
+v0.4 adds [direct feedback retests](retest.md#direct-retest), [one optional repair after a measured failure](retest.md#optional-repair) and [file scope checks](retest.md#review-the-changed-files). Saved v0.3 requests remain supported.
 
 [English quick start](../README.md#quick-start) · [中文说明](#中文说明) · [中文快速开始](../README.zh-CN.md#快速开始)
 
@@ -8,7 +8,7 @@ The [published v0.3 preview](https://github.com/saintsh/agentic-devflow/releases
 
 Run `npm ci` and `npm start` for the [Web Workbench](workspace.md). Rehearse a QA return in Chinese, or load a completed CLI report as read-only tasks. The release, device and insights views are demonstrations. For an existing project, preview the [detected checks](onboarding.md) with `amw init --auto --dry-run`.
 
-From the source directory, run `npm ci` and `npm run demo:retest`. Open the printed HTML file in Chromium. Git and Node.js 22+ are required. The example runs real checks in an isolated project. QA feedback and the fix are scripted. No model or emulator is needed.
+Stop the inbox with Ctrl+C. Run `npm start -- --retest-demo` and open the printed URL. The task center shows four checks for the replacement. Real local tests use simulated feedback and a known edit. No model account or emulator is needed.
 
 | Capability | Where to start |
 | --- | --- |
@@ -36,11 +36,11 @@ Use trusted workflows only. Codex options can send project context, returned obs
 
 ## 中文说明
 
-当前开发版可[直接读取 QA 与设计反馈](retest.md#中文操作指南)。已发布的 v0.3 使用独立复验任务。
+v0.4 支持[直接读取 QA 与设计反馈](retest.md#中文操作指南)、[按实测结果修复](retest.md#按实测结果修复)和[审查改动文件](retest.md#审查改动文件)。v0.3 的独立复验任务仍可使用。
 
 执行 `npm ci` 和 `npm start` 打开[原版 Web 工作台](workspace.md#中文操作指南)，可模拟 QA 复测和设计走查，或只读查看已完成的 CLI 检查。发布、设备和洞察视图仅供演示。接入已有项目时，先用 `amw init --auto --dry-run` [预览建议检查项](onboarding.md#中文操作指南)。
 
-在源码目录执行 `npm ci` 和 `npm run demo:retest`，用 Chromium 内核浏览器打开打印的 HTML。需要 Node.js 22 及以上和 Git。示例会真实执行检查，使用模拟 QA 意见和已知修复，不调用模型或设备。
+按 Ctrl+C 停止收件箱演练。执行 `npm start -- --retest-demo`，打开终端打印的本机地址，在任务中心查看换包后的四条检查记录。示例真实执行检查，使用模拟 QA 反馈和已知修复，不调用模型或设备。
 
 - **提测与复验。** [构建验收](build-review.md#中文操作指南)关联具体提交和交付文件。[提测前检查](preflight.md#中文说明)覆盖六项 Android 交互和显示规则。[退回复验](retest.md#中文操作指南)保留原必测项，拦截文件内容未变的换包。[团队试用](team-pilot.md#中文操作指南)单独比较人工交接时间。
 - **兼容升级。** 继续使用 `amw`、`amw.yaml`、`.amw/runs/`、`AMW_*` 和原有离线文件名。执行 `node dist/cli.js --version` 核对当前版本。旧报告仍可读，缺少构建身份时需要重新运行并指定交付参数。

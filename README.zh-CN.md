@@ -7,11 +7,11 @@
 
 Agentic DevFlow 按 YAML 在本地运行检查。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。先在 Web 工作台体验一次退回和换包，再用 CLI 接入已有项目。
 
-**v0.4.0-dev.1** · 本地开发版 · macOS 和 Linux · 需要 Node.js 22 及以上和 Git · [已发布的预览版](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
+**v0.4.0-preview.1** · macOS 和 Linux 源码预览版 · 需要 Node.js 22 及以上和 Git · [版本变化](docs/preview.md#中文说明)
 
 ## 快速开始
 
-在仓库根目录或源码包解压后的目录执行。
+在仓库根目录或源码包解压后的目录执行。两种演示都无需模型账号或 Android 开发环境。
 
 ```sh
 npm ci
@@ -28,27 +28,27 @@ npm start
 
 默认演练使用合成数据，服务端状态保存在内存中。这里的自动修复和发布都是模拟操作，不调用模型、设备或发布服务。按 Ctrl+C 停止。要看真实检查结果，依次执行 `npm run demo` 和 `npm start -- --latest-demo`，在任务中心只读查看。[运行模式与限制](docs/workspace.md#中文操作指南)
 
-### 用 CLI 复验替换包
+### 在任务中心查看换包复验
 
-运行[换包复验示例](examples/retest/demo.mjs)。示例真实执行检查，使用预设的 QA 反馈，在独立报告阅读器中查看结果。
+按 Ctrl+C 停止收件箱演练，执行下面的命令，打开终端打印的地址。端口占用时在命令末尾加 `--port 0`。
 
 ```sh
-npm run demo:retest
+npm start -- --retest-demo
 ```
 
-运行终端 `Tasks` 一行打印的命令，在原工作台查看原清单和本轮新增项。也可在 Chromium 浏览器中打开 `Workbench.html` 查看独立离线报告。示例会创建独立的临时 Git 项目。
+[示例](examples/retest/demo.mjs)在临时 Git 工程里真实执行检查，使用模拟 QA 反馈和预设修复。任务中心展示 **#101 换成 #102** 的四条只读记录。
 
-1. **首包 #101** 通过语法检查和有商品时的结算测试。模拟 QA 发现，空购物车也会跳到结算页。
-2. **换包 #102** 使用已知修复，并补上空购物车回归用例。DevFlow 重跑原有两项检查，执行新用例，最后核对交付文件。
-3. 选择「空购物车回归检查」查看结果，再进入「构建验收」，查看还需要谁确认。
+1. 两条「原清单」记录显示语法检查和有商品时的结算测试已重跑。
+2. 搜索「本轮新增」，只会看到 **Empty cart regression**。这项回归测试覆盖了 QA 退回的空购物车问题。
+3. 清空搜索，最后一项核对交付文件。换包后 QA 与设计仍需重新确认。
 
-[查看独立报告阅读器截图](docs/retest.zh-CN.png)
+如需离线演练，运行 `npm run demo:retest` 也可生成[独立报告阅读器](docs/retest.zh-CN.png)。
 
 ### 收到 QA 或设计反馈，直接复验
 
-[接入 CLI](docs/onboarding.md#中文操作指南) 后，在含 `amw.yaml` 的项目目录执行 `amw plan --report first/report.json --feedback qa.json --feedback design.json`。只收到一份退回意见时，保留对应的一个 `--feedback` 即可。核对私密意见、原清单和新增项后，[执行换包复验](docs/retest.md#中文操作指南)。该用法适用于当前开发版。
+[接入 CLI](docs/onboarding.md#中文操作指南) 后，在含 `amw.yaml` 的项目目录执行 `amw plan --report first/report.json --feedback qa.json --feedback design.json`。只收到一份退回意见时，保留对应的一个 `--feedback` 即可。核对私密意见、原清单和新增项后，[执行换包复验](docs/retest.md#中文操作指南)。
 
-如果工作流最后一步有 `gate`，可以在干净的 Git 工作区给 `run` 加上 [`--repair`](docs/retest.md#按实测结果修复)。确认应用问题后，Codex 尝试修复一次，再从头复跑。[Android 示例](docs/preflight.md#中文说明)同时检查按钮遮挡和计数文字大小，防止用缩小文字来挤出空间。
+如果工作流最后一步有 `gate`，可以在干净的 Git 工作区给 `run` 加上 [`--repair`](docs/retest.md#按实测结果修复)。确认应用问题后，Codex 尝试修复一次，再从头复跑。加上 [`--fix-file`](docs/retest.md#审查改动文件) 后，如果模型改动了指定范围以外的文件，复跑前就会停止。[Android 示例](docs/preflight.md#中文说明)同时检查按钮遮挡和计数文字大小，防止用缩小文字来挤出空间。
 
 ### 继续体验其他工作流
 
@@ -88,7 +88,7 @@ npm run workbench -- --latest-demo
 
 ### 提测前跑一轮 Android 检查
 
-按钮能正常点击，也可能与底部导航栏重叠。[Android 工作流](docs/preflight.md#中文说明)会检查中心点击、下沿点击、旋转保留计数、标题和按钮的系统栏间距，再对照设备上实际安装的 APK 核对待交付文件。
+按钮能正常点击，也可能与底部导航栏重叠。[Android 工作流](docs/preflight.md#中文说明)会检查中心点击、下沿点击、旋转保留计数、标题和按钮的系统栏间距，以及计数文字的可见大小，再对照设备上实际安装的 APK 核对待交付文件。
 
 先按 [Android 环境说明](examples/android/README.md#中文说明)准备已解锁、英文、手势导航的专用 API 36 模拟器，替换下面的序列号。示例会覆盖调试应用，临时调整屏幕和字体。
 
@@ -100,7 +100,7 @@ ANDROID_SERIAL=emulator-5554 npm run preflight:android -- \
 
 ## 接入自己的项目
 
-在 DevFlow 源码目录执行 `npm ci` 和 `npm link`，即可在终端使用 `amw`。进入已有项目后，先预览自动识别的检查项。识别时只读本地配置，不运行脚本，也不安装依赖。
+在 DevFlow 源码目录执行 `npm ci`。可用 `node /绝对路径/devflow/dist/cli.js` 替换下方的 `amw`，或在源码目录执行 `npm link` 启用 `amw` 命令。进入自己的项目后，已有 `amw.yaml` 就直接运行 `amw plan`。新接入的项目先预览自动识别的检查项。识别时只读本地配置，不运行脚本，也不安装依赖。
 
 ```sh
 amw --version
@@ -117,7 +117,7 @@ amw run
 
 [自动接入](docs/onboarding.md#中文操作指南)识别 Node.js 脚本、Android 应用模块和 Kotlin Multiplatform 默认 JVM 测试任务。有多个目标时，按提示加上 `--target :app` 等选项。已有文件不会被覆盖。
 
-v0.3 继续兼容 v0.2 的手动模板。`amw init --template node` 生成 `npm test`，`amw init` 仍生成 Android 模板。也可以自己编写 `amw.yaml`。
+仍可手动选择模板。`amw init --template node` 生成 `npm test`，`amw init` 仍生成 Android 模板。也可以自己编写 `amw.yaml`。
 
 ```yaml
 name: Check and build

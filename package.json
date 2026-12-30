@@ -1,6 +1,6 @@
 {
   "name": "agentic-devflow",
-  "version": "0.4.0-dev.1",
+  "version": "0.4.0-preview.1",
   "description": "Run local checks, verify optional Codex fixes with the same tests, and share a retest checklist.",
   "license": "Apache-2.0",
   "repository": {

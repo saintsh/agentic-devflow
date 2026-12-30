@@ -8,13 +8,15 @@ An Agentic DevFlow workflow runs local programs with your permissions. Review th
 
 `npm start` opens the Web Workbench on 127.0.0.1. Use a trusted computer and an isolated browser profile. Anyone with access to this local port can read the selected data. The demonstration shares in-memory state between tabs and resets on server restart. Browser storage can retain drafts, preferences and history. Use synthetic inputs, keep the port private, stop the server and clear site data after use.
 
-With `--report` or `--latest-demo`, the Web Workbench serves selected fields from one completed CLI snapshot. These can include workflow and step names, a ticket, build number and artifact digest. Write requests are rejected. Neither the demonstration nor a passing check grants release approval.
+With `--report`, `--retest-demo` or `--latest-demo`, the Web Workbench serves selected fields from one completed CLI snapshot. These can include workflow and step names, a ticket, build number and artifact digest. Write requests are rejected. Neither the demonstration nor a passing check grants release approval.
 
 ### Report viewer and feedback
 
 Treat a [retest request](docs/retest.md) as private, editable input. It contains the prior build identity, workflow and check labels, and the returned notes. A reviewer can include sensitive text or instructions in a note. Inspect the file, local workflow and Git checkout first. `amw plan --retest` prints the notes to the terminal. Only `--fix-feedback` puts those notes in the Codex prompt. A prompt is no isolation boundary. Review code, test changes, agent logs and screenshots before sharing.
 
 Direct retests read one explicitly selected report and one or two feedback files into memory. `plan` prints private returned notes. Keep them out of shared terminal logs. `run` reads the inputs again. Check that they have not changed since previewing. Only trusted local YAML supplies commands.
+
+Optional [`--fix-file` checks](docs/retest.md#review-the-changed-files) inspect Git changes after Codex runs. Selected paths enter the prompt. A scope match is a local observation and does not grant approval. The agent may still read or write other files. Git-ignored paths, external files and changes hidden from Git can escape detection. Inspect the checkout and use a disposable environment. Keep the numbered file review JSON files private. They may include repository paths, revision IDs and hashes.
 
 The new report retains the prior build identity, returning roles, original check positions and a digest of the request. The optional two-file offline export embeds return text. The digest can detect an accidentally swapped input and provides no authentication. Keep the original report and feedback separately.
 
