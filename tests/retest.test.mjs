@@ -9,6 +9,7 @@ import { feedback, phase, retestRequest, revise } from '../workbench/build-revie
 import { readReport, handoff } from '../workbench/report.mjs';
 import { viewer } from '../workbench/offline.mjs';
 import { Workspace } from '../apps/control-plane/workspace.mjs';
+import { fixScope } from '../dist/fix-scope.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 const collect = fileURLToPath(new URL('../workbench/retest.mjs', import.meta.url));
@@ -414,4 +415,117 @@ test('failed Codex transcripts stay in private logs', t => {
   assert.match(result.stderr, /1-task\.log/);
   assert.doesNotMatch(result.stdout + result.stderr, /Button under|Private alias/);
   assert.equal(p.read('.amw/order'), '');
+});
+
+const scoped = [...direct, ...replacement, '--fix-feedback', '--fix-file', 'app.dat'];
+const reportDir = run => run.stdout.match(/^Report  (.+)\/report\.json$/m)[1];
+
+test('a scoped retest previews exact relative paths and keeps the change inventory private', t => {
+  const p = project(t);
+  const plan = p.invoke(cli, 'plan', ...direct, '--fix-file', './app.dat');
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.match(plan.stdout, /Allowed edits  \["app.dat"\]/);
+  assert.ok(!existsSync(p.file('.amw/prompt')));
+  const run = p.invoke(cli, 'run', ...scoped);
+  assert.equal(run.status, 0, run.stderr);
+  const dir = reportDir(run);
+  const summary = p.report(run);
+  assert.equal(summary.entries[0].fileScope, 'matched');
+  const review = JSON.parse(p.read(dir + '/1-file-review.json'));
+  assert.deepEqual(review.allowed, ['app.dat']);
+  assert.equal(review.changes[0].sha256, summary.build.sha256);
+  assert.equal(review.matched, true);
+  assert.match(p.read('.amw/prompt'), /"files":\["app.dat"\]/);
+  assert.doesNotMatch(p.read(dir + '/report.json') + run.stdout + run.stderr, /app\.dat|Button under/);
+  assert.doesNotMatch(JSON.stringify(review), /replacement|Button under/);
+  summary.entries[0].fileScope = 'blocked';
+  assert.throws(() => readReport(JSON.stringify(summary)), /Invalid/);
+});
+
+test('invalid edit targets and conflicting flags stop before Codex or checks', t => {
+  const p = project(t);
+  symlinkSync('../app.dat', p.file('.amw/link'));
+  for (const path of ['', '.', 'amw.yaml', '../codex', p.file('app.dat'), './app.dat', '.amw/link', 'missing',
+    '.amw/qa.json', 'app.*', 'a/../app.dat']) {
+    assert.equal(p.invoke(cli, 'run', ...scoped, '--fix-file', path).status, 2, path);
+  }
+  for (const options of [['init'], ['run', '--repair'], ['plan'], ['run', ...both, ...replacement]]) {
+    assert.equal(p.invoke(cli, ...options, '--fix-file', 'app.dat').status, 2);
+  }
+  assert.equal(p.read('.amw/order'), '');
+  assert.ok(!existsSync(p.file('.amw/prompt')));
+});
+
+test('the file check stops unexpected, staged, deleted, missing or redirected edits before workflow execution', t => {
+  for (const body of [
+    "fs.writeFileSync('amw.yaml', 'altered workflow')",
+    "fs.writeFileSync('private name.txt', 'new file')",
+    "fs.unlinkSync('app.dat')",
+    "fs.chmodSync('app.dat', 0o755)",
+    "fs.unlinkSync('app.dat'); fs.symlinkSync('amw.yaml', 'app.dat')",
+    "require('node:child_process').execFileSync('git',['add','app.dat'])",
+    "fs.writeFileSync('app.dat', 'old')",
+  ]) {
+    const p = project(t);
+    p.write('../codex', `#!/usr/bin/env node
+const fs = require('node:fs');
+fs.writeFileSync('app.dat', 'edited');
+${body};`);
+    const run = p.invoke(cli, 'run', ...scoped);
+    assert.equal(run.status, 1, run.stderr);
+    const report = p.report(run);
+    assert.equal(report.build, undefined);
+    assert.equal(report.entries.length, 1);
+    assert.equal(report.entries[0].fileScope, 'blocked');
+    assert.equal(p.read('.amw/order'), '');
+    assert.doesNotMatch(run.stdout + run.stderr, /private name/);
+    assert.match(run.stderr, /File review blocked/);
+    assert.equal(JSON.parse(p.read(reportDir(run) + '/1-file-review.json')).matched, false);
+  }
+});
+
+test('a nested workflow checks literal names against the entire repository and original revision', async t => {
+  const p = project(t);
+  const git = (...args) => execFileSync('git', args, { cwd: p.file('.'), encoding: 'utf8' }).trim();
+  const commit = () => git('-c', 'commit.gpgSign=false', '-c', 'user.email=test@example.invalid',
+    '-c', 'user.name=Test', 'commit', '-qm', 'Example');
+  mkdirSync(p.file('client'));
+  const files = ['file one.js', '中文[2].js'];
+  for (const name of [...files, 'amw.yaml']) p.write('client/' + name, 'original');
+  git('add', '-f', 'client');
+  commit();
+  const revision = git('rev-parse', 'HEAD');
+  const scope = fixScope(p.file('client/amw.yaml'), files);
+  for (const name of files) p.write('client/' + name, 'new');
+  assert.equal(await scope.review(revision, p.file('.amw/first-review.json')), true);
+  assert.equal(await scope.unchanged(revision), true);
+  p.write('app.dat', 'outside workflow directory');
+  assert.equal(await scope.unchanged(revision), false);
+  assert.equal(await scope.review(revision, p.file('.amw/outside.json')), false);
+  git('add', '-u');
+  commit();
+  p.write('client/file one.js', 'another edit');
+  assert.equal(await scope.review(revision, p.file('.amw/head.json')), false);
+});
+
+test('the second opt-in edit needs a new in-scope change and cannot silently rerun unchanged code', t => {
+  for (const mode of ['repair', 'unchanged']) {
+    const p = measuredProject(t, mode);
+    const run = p.invoke(cli, ...gated, ...scoped);
+    assert.equal(run.status, mode === 'repair' ? 0 : 1, run.stderr);
+    const report = p.report(run);
+    assert.equal(report.entries[0].fileScope, 'matched');
+    assert.equal(report.entries[4].fileScope, mode === 'repair' ? 'matched' : 'blocked');
+    assert.equal(p.read('.amw/order'), mode === 'repair' ? 'Build Tap Build Tap ' : 'Build Tap ');
+    assert.ok(existsSync(p.file(reportDir(run) + '/5-file-review.json')));
+    assert.ok(!p.read('.amw/repair').includes('Button under'));
+  }
+});
+
+test('tracked changes made by workflow commands invalidate the previous inspection', t => {
+  const p = project(t, {name: 'Rewrite', run: ['node','-e',"require('fs').writeFileSync('app.dat','replaced again')"]});
+  const run = p.invoke(cli, 'run', '-f', 'retest.yaml', ...scoped);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /no longer match/);
+  assert.equal(p.report(run).build, undefined);
 });

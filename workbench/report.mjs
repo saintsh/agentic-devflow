@@ -90,6 +90,11 @@ export function readReport(text) {
       next = result === 'passed' ? 'check' : result === 'failed' && attempt === 1 ? 'repair' : 'stop';
     }
     const entry = { kind, name, attempt, status: result, code, durationMs, check };
+    if (item.fileScope !== undefined) {
+      requireValid((kind === 'repair' || (kind === 'task' && name === 'Codex feedback fix')) &&
+        ((item.fileScope === 'matched' && result === 'passed') || (item.fileScope === 'blocked' && result === 'error')));
+      entry.fileScope = item.fileScope;
+    }
     if (item.artifactError !== undefined) {
       requireValid(item.artifactError === 'unchanged' && kind === 'check' && result === 'error' &&
         name === 'AMW · Inspect build artifact' && code === null);

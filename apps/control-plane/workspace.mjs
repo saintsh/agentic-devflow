@@ -163,6 +163,7 @@ function fromReport(report) {
     verifier: 'CLI', approver: '未签收', status: step.status === 'passed' ? 'completed' :
       step.status === 'cancelled' ? 'cancelled' : 'failed',
     summary: [step.status, step.durationMs + ' ms',
+      step.fileScope === 'blocked' && '文件范围检查未通过', step.fileScope === 'matched' && '文件范围检查通过',
       replayed && step.attempt === 1 ? '首轮' : build && build.platform + number,
       replayed && step.attempt === 2 && '修复后', step === last && build?.dirty && '含未提交改动',
       retest && '复验自 #' + retest.from.number, returned && returned + ' 退回', scope(step), gateSummary(step.gate),

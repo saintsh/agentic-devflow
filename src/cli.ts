@@ -7,6 +7,7 @@ import { initialize } from './init.js';
 import { run } from './runner.js';
 import { buildInput, verifyArtifact } from './build.js';
 import { loadRetest, type RetestInput } from './retest.js';
+import { fixScope } from './fix-scope.js';
 
 const help = `Agentic DevFlow · amw
 
@@ -33,6 +34,8 @@ With plan or run, --report and one or two --feedback files merge returns in memo
 Review the workflow and private notes with plan. Retest alone makes no model calls.
 On retest, --fix-feedback edits from notes first. --repair allows one edit after
 a measured gate failure on a clean checkout. Both flags allow up to two edits.
+Add --fix-file <path> to retest plan and run to check the Git changes after edits.
+Repeat for each tracked source file, relative to the workflow. No rollback or isolation.
 --task, --repair and --fix-feedback can edit files and send context to Codex.`;
 
 async function main() {
@@ -50,6 +53,7 @@ async function main() {
       repair: { type: 'boolean' },
       feedback: { type: 'string', multiple: true },
       retest: { type: 'string' }, 'fix-feedback': { type: 'boolean' },
+      'fix-file': { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
     },
@@ -102,6 +106,10 @@ async function main() {
   if (values['fix-feedback'] && (command !== 'run' || !retestInput)) {
     throw new Error('--fix-feedback requires run with --retest or --report and --feedback');
   }
+  const files = values['fix-file'];
+  if (files && (!retestInput || (command === 'run' && !values['fix-feedback'] && !values.repair))) {
+    throw new Error('--fix-file requires retest plan or a retest run with --fix-feedback or --repair');
+  }
   if (command !== 'run' && [values.ticket, values.platform, values.build, values.artifact].some(v => v !== undefined)) {
     throw new Error('Build review options require run');
   }
@@ -122,12 +130,14 @@ async function main() {
   }
   const workflow = loadWorkflow(path);
   const retest = retestInput ? await loadRetest(retestInput, workflow) : undefined;
+  const scope = files && fixScope(path, files);
   console.log(`AMW  ${workflow.name}`);
   if (command === 'plan') {
     if (retest) {
       const { ticket, platform, number } = retest.from;
       console.log(`Retest  ${ticket} · ${platform} · #${number} · private observations`);
       for (const r of retest.returns) console.log(`  ${r.role} · ${JSON.stringify(r.note)}`);
+      if (scope) console.log('Allowed edits  ' + JSON.stringify(scope.names));
     }
     workflow.steps.forEach((step, i) => {
       const scope = !retest ? '' : retest.originalChecks.includes(i + 1) ? '[original] ' : '[added] ';
@@ -140,7 +150,7 @@ async function main() {
     ...values, ticket: values.ticket ?? retest.from.ticket, platform: values.platform ?? retest.from.platform,
   } : values);
   if (!(await run(workflow, dirname(path), {
-    task: values.task, repair: values.repair, build, retest, fixFeedback: values['fix-feedback'],
+    task: values.task, repair: values.repair, build, retest, fixFeedback: values['fix-feedback'], scope,
   }))) process.exitCode = 1;
 }
 
