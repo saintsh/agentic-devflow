@@ -7,7 +7,7 @@
 
 Agentic DevFlow 按 YAML 在本地运行检查。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。先在 Web 工作台体验一次退回和换包，再用 CLI 接入已有项目。
 
-**v0.4.0-preview.1** · macOS 和 Linux 源码预览版 · 需要 Node.js 22 及以上和 Git · [版本变化](docs/preview.md#中文说明)
+**v0.4.1-preview.1** · macOS 和 Linux 源码预览版 · 需要 Node.js 22 及以上和 Git · [版本变化](docs/preview.md#中文说明)
 
 ## 快速开始
 
@@ -46,7 +46,7 @@ npm start -- --retest-demo
 
 ### 收到 QA 或设计反馈，直接复验
 
-[接入 CLI](docs/onboarding.md#中文操作指南) 后，在含 `amw.yaml` 的项目目录执行 `amw plan --report first/report.json --feedback qa.json --feedback design.json`。只收到一份退回意见时，保留对应的一个 `--feedback` 即可。核对私密意见、原清单和新增项后，[执行换包复验](docs/retest.md#中文操作指南)。
+[接入 CLI](docs/onboarding.md#中文操作指南) 后，在含 `amw.yaml` 的项目目录执行 `amw plan --report first/report.json --feedback qa.json --feedback design.json`。只收到一份退回意见时，保留对应的一个 `--feedback` 即可。核对私密意见、原清单和新增项后，[执行换包复验](docs/retest.md#中文操作指南)。如果团队把追加检查写在 `retest.yaml`，预览和执行都加上 `-f retest.yaml`。
 
 如果工作流最后一步有 `gate`，可以在干净的 Git 工作区给 `run` 加上 [`--repair`](docs/retest.md#按实测结果修复)。确认应用问题后，Codex 尝试修复一次，再从头复跑。加上 [`--fix-file`](docs/retest.md#审查改动文件) 后，如果模型改动了指定范围以外的文件，复跑前就会停止。[Android 示例](docs/preflight.md#中文说明)同时检查按钮遮挡和计数文字大小，防止用缩小文字来挤出空间。
 
@@ -115,7 +115,7 @@ amw plan
 amw run
 ```
 
-[自动接入](docs/onboarding.md#中文操作指南)识别 Node.js 脚本、Android 应用模块和 Kotlin Multiplatform 默认 JVM 测试任务。有多个目标时，按提示加上 `--target :app` 等选项。已有文件不会被覆盖。
+[自动接入](docs/onboarding.md#中文操作指南)识别 Node.js 脚本、Android 应用模块和 Kotlin Multiplatform 默认 JVM 测试任务。多目标工程按提示选择。[带开关的 Android 模块](docs/onboarding.md#带开关的-android-模块)需要显式指定 `--target`。已有文件不会被覆盖。
 
 仍可手动选择模板。`amw init --template node` 生成 `npm test`，`amw init` 仍生成 Android 模板。也可以自己编写 `amw.yaml`。
 

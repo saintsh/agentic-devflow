@@ -6,7 +6,7 @@ import { loadWorkflow } from './workflow.js';
 import { initialize } from './init.js';
 import { run } from './runner.js';
 import { buildInput, verifyArtifact } from './build.js';
-import { loadRetest, type RetestInput } from './retest.js';
+import { loadRetest, retestWorkflow, type RetestInput } from './retest.js';
 import { fixScope } from './fix-scope.js';
 
 const help = `Agentic DevFlow · amw
@@ -29,8 +29,10 @@ const help = `Agentic DevFlow · amw
 
 Use -f, --file <path> to select a workflow. Commands run from its directory.
 init --dry-run prints YAML without writing files or running any project commands.
+Conditional Android apps need an explicit --target. Review any generated -P flag.
 Build paths on run are relative to the workflow. Verification paths are relative to the shell.
 With plan or run, --report and one or two --feedback files merge returns in memory.
+Retests keep the steps and gates of a same-name sibling retest.yaml. Select it with -f.
 Review the workflow and private notes with plan. Retest alone makes no model calls.
 On retest, --fix-feedback edits from notes first. --repair allows one edit after
 a measured gate failure on a clean checkout. Both flags allow up to two edits.
@@ -128,7 +130,7 @@ async function main() {
     const plan = values.file === undefined ? 'amw plan' : `amw plan -f '${file.replaceAll("'", "'\\''")}'`;
     return console.log(`Created ${file}. Review the commands with ${plan}.`);
   }
-  const workflow = loadWorkflow(path);
+  const workflow = retestInput ? retestWorkflow(path) : loadWorkflow(path);
   const retest = retestInput ? await loadRetest(retestInput, workflow) : undefined;
   const scope = files && fixScope(path, files);
   console.log(`AMW  ${workflow.name}`);

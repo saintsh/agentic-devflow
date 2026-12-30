@@ -70,6 +70,71 @@ fs.writeFileSync('app.dat', 'replacement');
   return { file, read, write, report, invoke, task, first, rounds, workflow, step };
 }
 
+test('both retest inputs reject the shorter local workflow before executing or printing notes', t => {
+  const p = project(t, {name: 'Rotate', run: ['node', '--version']});
+  for (const source of [flags.slice(0, 2), ['--report', '.amw/first.json', '--feedback', '.amw/design.json']]) {
+    for (const args of [['plan'], ['plan', '-f', 'amw.yaml'],
+      ['run', '--fix-feedback', '--build', '102', '--artifact', 'app.dat']]) {
+      const r = p.invoke(cli, ...args, ...source);
+      assert.equal(r.status, 2);
+      assert.match(r.stderr, /-f retest\.yaml/);
+      assert.doesNotMatch(r.stdout + r.stderr, /Button under|Private alias|Report  /);
+    }
+    const plan = p.invoke(cli, 'plan', '-f', 'retest.yaml', ...source);
+    assert.equal(plan.status, 0, plan.stderr);
+    assert.match(plan.stdout, /\[added\] Rotate/);
+  }
+  assert.equal(p.invoke(cli, 'plan').status, 0);
+  assert.equal(p.read('.amw/order'), '');
+  assert.equal(existsSync(p.file('.amw/prompt')), false);
+});
+
+test('a local retest can add measurements to the last step without changing the step names', t => {
+  const p = project(t);
+  const plan = (...args) => p.invoke(cli, 'plan', ...flags.slice(0, 2), ...args);
+  const reference = structuredClone(p.workflow);
+  reference.steps.at(-1).gate = ['qa.tap', 'design.title'];
+  p.write('retest.yaml', reference);
+  p.workflow.steps.at(-1).gate = ['qa.tap'];
+  p.write('other.yaml', p.workflow);
+  assert.equal(plan('-f', 'other.yaml').status, 2);
+  p.workflow.steps.at(-1).gate.push('design.title', 'qa.rotation');
+  p.write('other.yaml', p.workflow);
+  assert.equal(plan('-f', 'other.yaml').status, 0);
+  p.write('retest.yaml', { ...reference, name: 'Unrelated' });
+  assert.equal(plan().status, 0);
+  assert.equal(p.read('.amw/order'), '');
+});
+
+test('the selected file alone supplies commands, even when a local checklist is present', t => {
+  const p = project(t);
+  const other = { name: p.workflow.name, steps: p.workflow.steps.map(s => ({
+    name: s.name, run: ['node', '-e', "require('node:fs').writeFileSync('unexpected', 'x')"],
+  })) };
+  p.write('retest.yaml', other);
+  p.write('app.dat', 'fixed');
+  const run = p.invoke(cli, 'run', ...flags);
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(p.read('.amw/order'), 'Build Tap ');
+  assert.equal(existsSync(p.file('unexpected')), false);
+});
+
+test('the sibling retest file cannot leak malformed YAML or follow a link', t => {
+  const p = project(t);
+  const plan = () => p.invoke(cli, 'plan', ...flags.slice(0, 2));
+  p.write('retest.yaml', 'private_marker: [');
+  const invalid = plan();
+  assert.equal(invalid.status, 2);
+  assert.doesNotMatch(invalid.stderr, /private_marker/);
+  p.write('retest.yaml', ' '.repeat(1024 * 1024 + 1));
+  assert.equal(plan().status, 2);
+  rmSync(p.file('retest.yaml'));
+  symlinkSync('amw.yaml', p.file('retest.yaml'));
+  assert.equal(plan().status, 2);
+  assert.equal(p.invoke(cli, 'plan', '-f', 'retest.yaml', ...flags.slice(0, 2)).status, 2);
+  assert.equal(p.read('.amw/order'), '');
+});
+
 test('file and Workbench exports agree, keep returns only and reject stale or conflicting feedback', t => {
   const p = project(t);
   const generate = (...inputs) => p.invoke(collect, '.amw/first.json', ...inputs);

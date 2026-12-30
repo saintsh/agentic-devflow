@@ -22,6 +22,7 @@ steps:
 
 export type Target = {
   id: string;
+  optIn?: boolean;
   name: string;
   notes: string[];
   steps: { name: string; run: string[] }[];
@@ -124,14 +125,21 @@ function detect(root: string, target?: string, manager?: string) {
     if (node) targets.push(node);
   }
   if (target !== 'node') targets.push(...gradleTargets(project));
-  const selected = target ? targets.find(t => t.id === target) : targets.length === 1 ? targets[0] : undefined;
+  const defaults = targets.filter(t => !t.optIn);
+  const selected = target ? targets.find(t => t.id === target) : defaults.length === 1 ? defaults[0] : undefined;
   if (!selected) {
     if (!targets.length) {
       throw new Error('No supported checks found. Look for build, typecheck or test in package.json, ' +
         'or an Android application or KMP JVM module. Use -f in the project root or choose a manual template.');
     }
-    const options = targets.map(t => `--target ${t.id} (${t.name})`).join(', ');
-    throw new Error(`${target ? 'Unknown target' : 'Multiple targets'}. Repeat init --auto with ${options}`);
+    const options = targets.map(t => '--target ' + t.id + ' (' + t.name + (t.optIn ? ', opt-in' : '') + ')').join(', ');
+    const reason = target ? 'Unknown target' : defaults.length ? 'Multiple targets' : 'No default target';
+    throw new Error(reason + '. Repeat init --auto with ' + options);
+  }
+  if (!target) {
+    for (const item of targets.filter(t => t.optIn)) {
+      selected.notes.push('Optional Android app. Preview separately by adding --target ' + item.id + ' --dry-run to init --auto.');
+    }
   }
   return [
     `# DevFlow target ${selected.id}. Commands run from this file's directory.`,

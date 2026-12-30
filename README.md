@@ -7,7 +7,7 @@
 
 Agentic DevFlow runs local checks from YAML, can ask Codex for one repair and repeats the original checks. Try the handoff in the Web Workbench, then run checks on your own project with the CLI.
 
-**v0.4.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · [What changed](docs/preview.md)
+**v0.4.1-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · [What changed](docs/preview.md)
 
 ## Quick start
 
@@ -46,7 +46,7 @@ For an offline exercise, `npm run demo:retest` also generates a separate [report
 
 ### Retest directly from QA or design feedback
 
-With the [linked CLI](docs/onboarding.md), run `amw plan --report first/report.json --feedback qa.json --feedback design.json` from a project with an `amw.yaml`. One feedback file is enough if it includes a return. Review the private notes, original steps and additional checks before [running the replacement](docs/retest.md#direct-retest).
+With the [linked CLI](docs/onboarding.md), run `amw plan --report first/report.json --feedback qa.json --feedback design.json` from a project with an `amw.yaml`. One feedback file is enough if it includes a return. Review the private notes, original steps and additional checks before [running the replacement](docs/retest.md#direct-retest). If your team keeps additional checks in `retest.yaml`, use `-f retest.yaml` with both commands.
 
 For a [measured retest](docs/retest.md#optional-repair), add `--repair` to `run` on a clean checkout with a final gate. A confirmed failure can trigger one Codex edit and a full rerun. Use [`--fix-file`](docs/retest.md#review-the-changed-files) to stop before rerunning checks if edits exceed the selected files. The [Android example](docs/preflight.md) checks that fixing button overlap also preserves readable counter text.
 
@@ -115,7 +115,7 @@ Review the YAML and the scripts it calls, then run the checks in a trusted check
 amw run
 ```
 
-[Automatic setup](docs/onboarding.md) recognizes Node.js scripts, Android application modules and the default Kotlin Multiplatform JVM test task. Multiple targets require a choice such as `--target :app`. Existing files are never overwritten.
+[Automatic setup](docs/onboarding.md) recognizes Node.js scripts, Android application modules and the default Kotlin Multiplatform JVM test task. Use `--target :app` to choose an app. [Conditional Android modules](docs/onboarding.md#conditional-android-apps) require explicit selection. Existing files are never overwritten.
 
 Manual templates remain available. Use `amw init --template node` for `npm test` or `amw init` for the Android starter. You can also write your own `amw.yaml`.
 

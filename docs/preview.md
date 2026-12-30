@@ -1,4 +1,6 @@
-# Agentic DevFlow v0.4.0-preview.1
+# Agentic DevFlow v0.4.1-preview.1
+
+v0.4.1 can generate debug checks for an [opt-in Android app](onboarding.md#conditional-android-apps). On a returned build it also [checks for missing local regressions](retest.md#local-regression-checks) before running a command or requesting an edit.
 
 v0.4 adds [direct feedback retests](retest.md#direct-retest), [one optional repair after a measured failure](retest.md#optional-repair) and [file scope checks](retest.md#review-the-changed-files). Saved v0.3 requests remain supported.
 
@@ -35,6 +37,8 @@ The preview targets macOS and Linux. The Android sample uses a specific emulator
 Use trusted workflows only. Codex options can send project context, returned observations or up to 4,000 trailing characters of ordinary failed output to a configured model service. Private files can contain identifiers, notes, timestamps and device screenshots. Inspect them before sharing. [Security guidance](../SECURITY.md) · [Source packaging](../CONTRIBUTING.md#prepare-a-source-preview)
 
 ## 中文说明
+
+v0.4.1 支持为[带开关的 Android 模块](onboarding.md#带开关的-android-模块)生成调试检查。换包时，CLI 在执行命令或请求修复前[核对本地追加的回归检查](retest.md#本地回归清单)。
 
 v0.4 支持[直接读取 QA 与设计反馈](retest.md#中文操作指南)、[按实测结果修复](retest.md#按实测结果修复)和[审查改动文件](retest.md#审查改动文件)。v0.3 的独立复验任务仍可使用。
 
