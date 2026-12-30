@@ -29,6 +29,19 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 - `run` inherits the ticket and platform. Use a new build number and changed artifact. To request one Codex edit, see the clean revision rules below for `--fix-feedback`. This is opt-in.
 - Open the replacement report with `npm start -- --report path/to/report.json` from the DevFlow checkout. Search the task center for `本轮新增` to find additional checks. Earlier reports without scope information stay readable. Both roles need fresh review.
 
+### Local regression checks
+
+When a return needs extra coverage, keep the expanded workflow beside the initial one as `retest.yaml`, with the same workflow name. Review the file and use it explicitly on both commands.
+
+```sh
+amw plan -f retest.yaml --report first/report.json --feedback qa.json
+amw run -f retest.yaml --report first/report.json --feedback qa.json --build 102 --artifact path/to/app.apk
+```
+
+Starting in v0.4.1, both direct feedback and saved requests check that local file on each invocation. A selected workflow with the same name must preserve the ordered steps and final gate IDs. Missing checks stop the command with exit code 2 before printing feedback, starting checks or calling Codex. Only the selected file supplies commands.
+
+A valid file with a different workflow name has no effect. If present, `retest.yaml` must be a regular, readable workflow up to 1 MiB without a symlink. Fix or rename an invalid file before retrying. Without this file, only the returned build's checklist is enforced. This check cannot detect a deleted reference file or prove that a script still tests the same behavior. Review changes in Git. Ordinary runs without retest input are unchanged.
+
 ### Optional repair
 
 The v0.4 CLI accepts these options with either input format. Review `plan`, your scripts and the selected device first. Model calls may send project context to Codex and modify local files. Keep logs and feedback private.
@@ -127,6 +140,14 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 - `plan` 打印私密意见和检查范围，`[original]` 表示原清单，`[added]` 表示本轮新增。两条命令独立读取文件，在内存合并，输入变化后请重新预览。文件路径相对终端目录，安装包路径相对 YAML 目录。命令只来自本地工作流。
 - `run` 沿用需求与平台，要求新包号及不同的文件内容。需要额外检查时，两条命令都加上 `-f` 指定扩展后的工作流。默认不调用模型。可选的 `--fix-feedback` 仍要求原包和当前检出均为同一干净提交。
 - 在 DevFlow 源码根目录运行 `npm start -- --report 新报告路径`。任务中心可搜索「本轮新增」，查看退回角色、原包号和分角色检查通过数。旧报告未记录范围时不推断。检查通过仍需人工复验。
+
+### 本地回归清单
+
+把新增检查和原步骤一起保存到同目录的 `retest.yaml`，保留相同的工作流名称。预览和执行时都显式选择这个文件，参见[命令示例](#local-regression-checks)。
+
+从 v0.4.1 起，直接读取反馈和使用独立复验任务都会在每次调用时核对该文件。如果所选工作流同名，就要保留本地回归清单的步骤顺序和末步检查 ID。漏项时退出码为 2，停止在打印反馈、启动检查或调用 Codex 之前。命令只取自用户选中的文件。
+
+不同名称的有效工作流互不影响。目录中的 `retest.yaml` 需为可读的普通工作流文件，最大 1 MiB，不能是符号链接。损坏的文件需修复或改名。文件不存在时只核对退回记录中的检查。删除清单或改变同名脚本的实际行为仍需通过 Git 差异评审发现。普通运行不受影响。
 
 ### 按实测结果修复
 
