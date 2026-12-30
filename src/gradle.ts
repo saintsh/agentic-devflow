@@ -16,24 +16,38 @@ function script(project: Project, base: string) {
   return withoutComments(kotlin ?? groovy ?? '');
 }
 
-// Accept literal includes at the top level only. In particular, a conditional
-// Android app may need properties that are absent on a normal JVM checkout.
-function modules(settings: string) {
-  const ids = new Set([':']);
+// One positive Kotlin DSL guard with exactly one literal include. Keep other
+// expressions opaque. The include call has already been flattened below.
+const propertyGuard = /^if\s*\(\s*providers\.gradleProperty\("([a-zA-Z][\w.-]*)"\)\.orNull\?\.toBoolean\(\)\s*==\s*true\s*\)\s*\{\s*include\s+":?([\w-]+(?::[\w-]+)*)"\s*;?\s*\}$/;
+
+function modules(settings: string, kotlin: boolean) {
+  const ids = new Map<string, string | undefined>([[':', undefined]]);
+  function add(id: string, property?: string) {
+    if (ids.has(id) && ids.get(id) !== property) {
+      throw new Error('Ambiguous Gradle includes. Review the conditions and write a manual workflow.');
+    }
+    ids.set(id, property);
+    if (ids.size > 129) throw new Error('More than 128 Gradle modules. Write a custom workflow.');
+  }
   let depth = 0;
   let conditional = false;
   const lines = settings.replace(/\binclude\s*\(([^()]*)\)/g, (_, list: string) =>
-    'include ' + list.replace(/\s+/g, ' ')).split('\n');
-  for (const line of lines) {
-    const list = depth === 0 && !conditional && /^\s*include\s+(.+?)\s*;?\s*$/.exec(line)?.[1];
+    'include ' + list.replace(/\s+/g, ' ')).split('\n').map(s => s.trim()).filter(Boolean);
+  for (const [i, line] of lines.entries()) {
+    const top = depth === 0 && !conditional;
+    if (top && kotlin && line.startsWith('if')) {
+      const end = line.endsWith('{') && lines[i + 2] === '}' ? i + 3 : i + 1;
+      const match = propertyGuard.exec(lines.slice(i, end).join(' '));
+      if (match && !/^else\b/.test(lines[end] ?? '')) add(':' + match[2], match[1]);
+    }
+    const list = top && /^include\s+(.+?)\s*;?$/.exec(line)?.[1];
     if (list) {
       for (const item of list.split(',')) {
         const name = /^\s*(["']):?([\w-]+(?:[.:][\w-]+)*)\1\s*$/.exec(item)?.[2];
-        if (name) ids.add(':' + name);
-        if (ids.size > 129) throw new Error('More than 128 Gradle modules. Write a custom workflow.');
+        if (name) add(':' + name);
       }
     }
-    if (line.trim()) conditional = /^\s*(?:if\b|else\b|when\b)/.test(line);
+    conditional = /^(?:if\b|else\b|when\b)/.test(line) && !line.endsWith('}');
     for (const c of line.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '')) {
       if (c === '{') depth++;
       if (c === '}') depth--;
@@ -92,27 +106,31 @@ export function gradleTargets(project: Project): Target[] {
   const targets: Target[] = [];
   let aliases: Map<string, string> | undefined;
   const catalog = () => aliases ??= pluginCatalog(project);
-  for (const id of modules(settings)) {
+  for (const [id, property] of modules(settings, !!project.file('settings.gradle.kts'))) {
     const dir = moduleDir(project, id);
     if (dir === undefined) continue;
     const build = script(project, join(dir, 'build'));
     const ids = pluginIds(build, catalog);
     const app = ids.has('com.android.application');
-    const jvm = ids.has('org.jetbrains.kotlin.multiplatform') && /(?:^|[;{])[ \t]*jvm\s*(?:\(\s*\)|\{)/m.test(build);
+    const jvm = !property && ids.has('org.jetbrains.kotlin.multiplatform') &&
+      /(?:^|[;{])[ \t]*jvm\s*(?:\(\s*\)|\{)/m.test(build);
     if (!app && !jvm) continue;
     const wrapper = project.file('gradlew');
     if (wrapper && !(wrapper.mode & 0o111)) {
       throw new Error('gradlew is not executable. Review its permissions before initializing.');
     }
-    const command = wrapper ? './gradlew' : 'gradle';
+    const command = [wrapper ? './gradlew' : 'gradle'];
+    if (property) command.push('-P' + property + '=true');
     const prefix = id === ':' ? ':' : id + ':';
-    const step = (name: string, task: string) => ({ name, run: [command, prefix + task] });
+    const step = (name: string, task: string) => ({ name, run: [...command, prefix + task] });
     const notes = [wrapper ? 'Review the Gradle wrapper and scripts before running.' :
       'No gradlew found. Review scripts and use a compatible Gradle on PATH.'];
-    if (id !== ':') notes.push('Only literal top-level modules are considered. Check custom paths and properties.');
+    if (property) notes.push('Opt-in module. Review the effects of -P' + property + '=true before running.');
+    else if (id !== ':') notes.push('Review any custom module paths and properties.');
     if (app) {
-      notes.push('Assumes the debug variant. Check flavors and task names before running.');
-      targets.push({ id, name: 'Android debug', notes, steps: [
+      notes.push('Assumes the debug variant. Check flavors and task names before running.',
+        'A NO-SOURCE unit test task runs no tests. Check shared modules and device coverage separately.');
+      targets.push({ id, optIn: !!property, name: 'Android debug', notes, steps: [
         step('Unit tests', 'testDebugUnitTest'), step('Build APK', 'assembleDebug'),
       ] });
     } else {

@@ -36,9 +36,29 @@ amw plan -f android/checks.yaml
 
 **Gradle.** DevFlow reads conventional Groovy or Kotlin build files at the root and literal top-level includes from the settings file. It recognizes explicit plugin IDs and simple `libs.plugins` aliases backed by one-line entries in `gradle/libs.versions.toml`. It uses an executable `./gradlew` when present, otherwise `gradle` on PATH. It never invokes Gradle to discover tasks.
 
-Detection uses static patterns. It cannot resolve all build logic, conditional or renamed targets, convention plugins, or custom module locations. Check the result against your project. Dynamic projects can start with `amw init --template android` and edit the YAML. Scans are limited to 128 included modules and 1 MiB per manifest or build script. Symlinked markers and module directories are rejected.
+Detection uses static patterns. Use a manual workflow for arbitrary conditions, renamed targets, convention plugins or custom module locations. Check the result against your project. Dynamic projects can start with `amw init --template android` and edit the YAML. Scans are limited to 128 included modules and 1 MiB per manifest or build script. Symlinked markers and module directories are rejected.
 
 **Multiple targets.** Use one of the listed paths, such as `amw init --auto --target :apps:phone --dry-run`. Use `:` for a root Gradle module and `node` for Node.js. Remove `--dry-run` once the selection is right. No match or an ambiguous choice exits with code 2 without creating a file.
+
+### Conditional Android apps
+
+In `settings.gradle.kts`, v0.4.1 recognizes this narrow pattern for an Android application. The property and module path must be literals. The top-level block contains just one include.
+
+```kotlin
+if (providers.gradleProperty("withMobile").orNull?.toBoolean() == true) {
+    include(":clients:phone")
+}
+```
+
+A detected JVM target stays available by default. Preview the app separately, keeping the JVM file if one exists.
+
+```sh
+amw init --auto --target :clients:phone -f android.yaml --dry-run
+amw init --auto --target :clients:phone -f android.yaml
+amw plan -f android.yaml
+```
+
+Both Android tasks receive `-PwithMobile=true`. Review other effects of that property before running. An app that requires a switch always needs an explicit target, even if it is the only choice. Use a manual workflow for nested or compound conditions. Gradle can report success with `NO-SOURCE` and run zero unit tests. Check the task output and add shared or device checks as needed.
 
 ## After the first run
 
@@ -64,5 +84,19 @@ amw plan
 
 - **选项目和模块。** `-f android/checks.yaml` 让工具从该文件所在目录识别工程。之后的 `plan`、`run` 也要指定同一个文件。已有文件不会覆盖。多目标工程按提示加 `--target node`、`--target :app` 或 `--target :shared`。根模块路径为 `:`。
 - **选包管理器。** 只根据当前目录的 `packageManager`、锁文件名与 `pnpm-workspace.yaml` 判断，不向上搜索。线索冲突会停止。没有线索时提示默认使用 npm。子包可用 `amw init --auto --manager pnpm --dry-run` 指定，支持 npm、pnpm、yarn。
-- **确认 Gradle 任务。** 识别根工程和设置文件中顶层静态引入的模块，支持直接声明的插件和默认版本目录中的简单别名。优先使用可执行的 `./gradlew`，缺失时使用本机 `gradle`。动态配置、条件模块、目录重映射和命名 JVM 目标请人工核对。最多识别 128 个引入模块，单个配置文件不超过 1 MiB，拒绝符号链接形式的标记文件和模块目录。
+- **确认 Gradle 任务。** 识别根工程和设置文件中顶层静态引入的模块，支持直接声明的插件和默认版本目录中的简单别名。优先使用可执行的 `./gradlew`，缺失时使用本机 `gradle`。其他动态配置、目录重映射和命名 JVM 目标请人工核对。最多识别 128 个引入模块，单个配置文件不超过 1 MiB，拒绝符号链接形式的标记文件和模块目录。
 - **接着提测。** 根据项目补上打包与回归检查，按[构建验收指南](build-review.md#中文操作指南)将报告关联到交付文件，再做[退回复验](retest.md#中文操作指南)。工具无法启动时先核对安装、执行权限和 PATH，这类错误不会自动请求 Codex 修复。
+
+### 带开关的 Android 模块
+
+v0.4.1 能识别[示例中的 Kotlin 配置](#conditional-android-apps)。`settings.gradle.kts` 顶层用 `providers.gradleProperty("withMobile").orNull?.toBoolean() == true` 判断开关，花括号中只包含一次固定路径的 `include(":clients:phone")`。嵌套条件、组合条件或动态路径仍需手写工作流。
+
+已有 JVM 目标时，默认保留原选择。可选应用即使是唯一目标也要显式指定。将模块路径替换为项目中的名称，另存一个文件，避免覆盖现有工作流。
+
+```sh
+amw init --auto --target :clients:phone -f android.yaml --dry-run
+amw init --auto --target :clients:phone -f android.yaml
+amw plan -f android.yaml
+```
+
+两条 Gradle 命令均会带上 `-PwithMobile=true`。执行前检查该属性是否还会启用其他构建逻辑。单测任务显示 `NO-SOURCE` 表示没有运行测试，需要单独核实共享层和设备覆盖。

@@ -147,6 +147,59 @@ if (providers.gradleProperty("opt").isPresent) {
   assert.deepEqual(commands(p.preview()), [['gradle', ':shared:jvmTest']]);
 });
 
+test('literal opt-in Android app is discoverable but only runs with the chosen property', t => {
+  const p = project(t);
+  p.write('settings.gradle.kts', [
+    'include(":shared")',
+    'if (providers.gradleProperty("withMobile").orNull?.toBoolean() == true) {',
+    '  // opt in at the root',
+    '  include(":clients:phone")',
+    '}',
+  ].join('\n'));
+  p.write('shared/build.gradle.kts', shared);
+  p.write('clients/phone/build.gradle.kts', 'plugins { id("com.android.application") }');
+  p.write('gradlew', '#!/bin/sh\ntouch started\n');
+  chmodSync(p.path('gradlew'), 0o700);
+  const normal = p.preview();
+  assert.deepEqual(commands(normal), [['./gradlew', ':shared:jvmTest']]);
+  assert.match(normal, /--target :clients:phone/);
+  const args = ['--target', ':clients:phone'];
+  const yaml = p.preview(...args);
+  assert.match(yaml, /NO-SOURCE/);
+  assert.deepEqual(commands(yaml), [
+    ['./gradlew', '-PwithMobile=true', ':clients:phone:testDebugUnitTest'],
+    ['./gradlew', '-PwithMobile=true', ':clients:phone:assembleDebug'],
+  ]);
+  p.call(0, 'init', '--auto', ...args);
+  assert.equal(readFileSync(p.path('amw.yaml'), 'utf8'), yaml);
+  assert.match(p.call(0, 'plan'), /-PwithMobile=true/);
+  assert.equal(existsSync(p.path('started')), false);
+});
+
+test('a conditional app alone needs explicit selection and a simple positive literal property', t => {
+  const p = project(t);
+  const condition = 'providers.gradleProperty("mobile").orNull?.toBoolean() == true';
+  const block = 'if (' + condition + ') { include(":phone") }';
+  p.write('phone/build.gradle.kts', app);
+  p.write('settings.gradle.kts', block);
+  assert.match(p.reject(), /--target :phone/);
+  assert.deepEqual(commands(p.preview('--target', ':phone'))[1], ['gradle', '-Pmobile=true', ':phone:assembleDebug']);
+  for (const unsupported of [
+    block.replace('== true', '!= true'), block.replace('== true', '== false'),
+    block.replace('"mobile"', 'key'), block.replace('mobile', 'mobile secret'),
+    block.replace('mobile', '$flag'), block.replace('== true', '== true && more'),
+    block.replace('include', 'setup(); include'), '/*\n' + block + '\n*/', '"""\n' + block + '\n"""',
+    'if (outer) {\n' + block + '\n}', 'if (outer)\n' + block, block + '\nelse { other() }',
+    block + '\n' + block.replace('mobile', 'another'),
+  ]) {
+    p.write('settings.gradle.kts', unsupported);
+    assert.match(p.reject('--target', ':phone'), /No supported|Unknown target|Ambiguous/);
+  }
+  p.write('settings.gradle.kts', block);
+  p.write('phone/build.gradle.kts', shared);
+  assert.match(p.reject('--target', ':phone'), /No supported|Unknown target/);
+});
+
 test('a matching catalog declaration is required to recognize an Android plugin alias', t => {
   const p = project(t);
   p.write('settings.gradle.kts', 'include(":app")');
