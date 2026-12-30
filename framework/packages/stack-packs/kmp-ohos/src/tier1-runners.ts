@@ -81,7 +81,8 @@ async function probeIosSimulators(): Promise<{
     const { stdout } = await execFileAsync(
       "xcrun",
       ["simctl", "list", "devices", "available", "--json"],
-      { timeout: 6000, maxBuffer: 5 * 1024 * 1024 },
+      // CoreSimulator may take several seconds to start on a fresh macOS host.
+      { timeout: 20_000, maxBuffer: 5 * 1024 * 1024 },
     );
     const parsed = JSON.parse(stdout) as {
       devices?: Record<
