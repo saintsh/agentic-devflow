@@ -1,3 +1,4 @@
+import { loadSnapshot } from '../workbench/inputs.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
@@ -110,29 +111,9 @@ export function checkReplacement(previous: PriorBuild, candidate: Build, started
 }
 
 export async function verifyArtifact(reportFile: string, artifact: string) {
-  const report = await readLocalJson(reportFile);
-  const build = report?.build;
-  const entries = report?.entries;
-  const last = Array.isArray(entries) ? entries.at(-1) : undefined;
-  if (report?.status !== 'passed' || last?.kind !== 'check' || last?.name !== artifactStep ||
-      last.status !== 'passed' || last.code !== 0 || entries.at(-2)?.kind !== 'check' ||
-      entries.at(-2).status !== 'passed' || !build || typeof build.sha256 !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(build.sha256) || !Number.isSafeInteger(build.bytes) || build.bytes < 1) {
-    throw new Error('Expected a passing AMW report with an artifact fingerprint');
-  }
-  const measured = entries.at(-2).gate;
-  if (measured !== undefined && (measured?.sha256 !== build.sha256 || !Array.isArray(measured.checks) ||
-      !measured.checks.length || measured.checks.some((c: { status?: string }) => c?.status !== 'passed'))) {
-    throw new Error('Inconsistent preflight measurements');
-  }
-  if (report.retest !== undefined) {
-    const { roles, requestSha256 } = report.retest ?? {};
-    if (typeof requestSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(requestSha256) ||
-        !Array.isArray(roles) || !roles.length || roles.length > 2 || new Set(roles).size !== roles.length ||
-        roles.some(role => role !== 'qa' && role !== 'design')) throw new Error('Invalid retest metadata');
-    const current = priorBuild({ ...build, startedAt: report.startedAt });
-    checkReplacement(priorBuild(report.retest?.from), current, current.startedAt);
-  }
+  // Use the same build, gate and retest validation as the Workbench and feedback import.
+  const { build } = loadSnapshot(reportFile);
+  if (!build) throw new Error('Expected a passing AMW report with an artifact fingerprint');
   const actual = await fingerprint(artifact);
   return actual.sha256 === build.sha256 && actual.bytes === build.bytes;
 }

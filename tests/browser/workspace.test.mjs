@@ -92,3 +92,30 @@ test('a failed report shows a blocker and a malformed report never starts a serv
   await page.locator('.dl-job').filter({ hasText: 'Broken step' }).waitFor();
   assert.match(await page.locator('.dl-job').first().innerText(), /执行失败/);
 });
+
+test('the actual retest demo shows original and added checks in read-only tasks without private text', async t => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const log = execFileSync(process.execPath, ['examples/retest/demo.mjs'], { cwd: root, encoding: 'utf8' });
+  const report = join(root, log.match(/^Tasks  npm start -- --report (.+)$/m)[1]);
+  const { page, server } = await visit(t, report);
+  const jobs = page.locator('.dl-job');
+  await jobs.nth(3).waitFor();
+  const lines = await jobs.allInnerTexts();
+  assert.equal(lines.length, 4);
+  for (const line of lines) assert.match(line, /#102.*复验自 #101 · QA 退回/s);
+  assert.match(lines[0], /原清单/);
+  assert.match(lines[1], /原清单/);
+  assert.match(lines[2], /Empty cart regression.*本轮新增/s);
+  assert.match(lines[3], /交付文件核对/);
+  const api = await (await fetch(server.url + '/api/requirements')).text();
+  assert.doesNotMatch(api, /Simulated QA|Empty cart opens checkout|空购物车错误|amw-feedback|amw-retest\.json/);
+  const req = JSON.parse(api).requirements[0];
+  assert.equal(req.readiness.readyForRelease, false);
+  assert.match(req.prdMarkdown, /仍需人工复验.*原清单 2 项 · 本轮新增 1 项/s);
+  await page.getByLabel('搜索任务').fill('本轮新增');
+  await jobs.filter({ hasText: '原清单' }).first().waitFor({ state: 'hidden' });
+  assert.equal(await jobs.count(), 1);
+  assert.match(await jobs.first().innerText(), /Empty cart regression/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});

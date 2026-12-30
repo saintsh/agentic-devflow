@@ -65,6 +65,7 @@ export async function run(workflow: Workflow, cwd: string, options: Options): Pr
     const summary = { workflow: workflow.name, startedAt, status, entries, build,
       retest: build && retest ? {
         from: retest.from, roles: retest.returns.map(r => r.role), requestSha256: retest.requestSha256,
+        originalChecks: retest.originalChecks,
       } : undefined };
     writeFileSync(report, JSON.stringify(summary, null, 2) + '\n', { mode: 0o600 });
   }

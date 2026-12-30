@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { retestRequest, revise } from '../../workbench/build-review.mjs';
+import { feedback, retestRequest, revise } from '../../workbench/build-review.mjs';
 import { viewer } from '../../workbench/offline.mjs';
 import { loadSnapshot } from '../../workbench/server.mjs';
 
@@ -22,7 +22,8 @@ const git = (...args) => exec('git', ...args);
 const cli = (...args) => exec(process.execPath, join(root, 'dist/cli.js'), ...args);
 function build(number, ...options) {
   const log = cli('run', '--artifact', 'route.mjs', '--build', number, ...options);
-  return loadSnapshot(path(log.match(/^Report  (.+)$/m)[1]));
+  const file = path(log.match(/^Report  (.+)$/m)[1]);
+  return { file, report: loadSnapshot(file) };
 }
 
 for (const name of ['route.mjs', 'route.check.mjs']) copyFileSync(join(root, 'examples/replay', name), path(name));
@@ -42,7 +43,7 @@ console.log('Simulation · disposable Git project. No model or device is used.')
 workflow();
 git('init', '--template=', '-q');
 commit('Initial checkout example');
-const first = build('101', '--ticket', 'DEMO-42', '--platform', 'web');
+const { file: firstFile, report: first } = build('101', '--ticket', 'DEMO-42', '--platform', 'web');
 const route = path('route.mjs');
 const { checkout } = await import(pathToFileURL(route));
 assert.equal(checkout([]), 'checkout');
@@ -51,17 +52,22 @@ const rounds = revise(first, revise(first, [], { kind: 'start' }), { kind: 'reco
   role: 'qa', result: 'return', reviewer: 'Simulated QA',
   note: 'Empty cart opens checkout. Expected the store. / 空购物车错误地进入结算页，应返回商店。',
 } });
-const request = join(dir, 'amw-retest.json');
-write(request, JSON.stringify(retestRequest(first, rounds), null, 2));
+const qaFile = join(dir, 'amw-feedback-qa.json');
+write(qaFile, JSON.stringify(feedback(first, rounds), null, 2));
 
 write(route, readFileSync(route, 'utf8').replace(": 'checkout'", ": 'store'"));
 steps.push({ name: 'Empty cart regression', run: ['node', '--test', '--test-name-pattern=empty', 'route.check.mjs'] });
 workflow();
 commit('Fix the empty cart and include its regression test');
-const second = build('102', '--retest', request);
+const { file, report: second } = build('102', '--report', firstFile, '--feedback', qaFile);
+assert.deepEqual(second.retest.originalChecks, [1, 2]);
 assert.equal(second.retest.from.id, first.build.id);
+// The separate offline viewer can optionally include private notes after the run.
+const request = join(dir, 'amw-retest.json');
+write(request, JSON.stringify(retestRequest(first, rounds), null, 2));
 const page = join(dir, 'Workbench.html');
 write(page, viewer(second, request));
 console.log('#102 · Both original checks and the empty cart regression passed. Human review remains pending.');
+console.log('Tasks  npm start -- --report ' + relative(root, file));
 console.log('Workbench  ' + relative(process.cwd(), page));
 if (process.stdout.isTTY) console.log('Open in a browser  ' + pathToFileURL(page).href);

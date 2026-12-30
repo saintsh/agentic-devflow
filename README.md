@@ -7,7 +7,7 @@
 
 Agentic DevFlow runs local checks from YAML, can ask Codex for one repair and repeats the original checks. Try the handoff in the Web Workbench, then run checks on your own project with the CLI.
 
-**v0.3.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · [Previous release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
+**v0.4.0-dev.0** · Development checkout for macOS and Linux · Node.js 22+ and Git · [Published preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
 
 ## Quick start
 
@@ -36,13 +36,17 @@ Run the [retest demo](examples/retest/demo.mjs) to try real checks with scripted
 npm run demo:retest
 ```
 
-Open the `Workbench.html` path printed by the last command in a Chromium browser. The demo uses a disposable Git project.
+Run the command printed next to `Tasks` to compare original and added checks in the Web Workbench. For the separate offline report viewer, open the printed `Workbench.html` path in Chromium. The demo uses a disposable Git project.
 
 1. **Build #101** passes the syntax and full-cart checks. Simulated QA finds that an empty cart goes to checkout.
 2. **Build #102** includes a known fix and a new regression test. DevFlow runs both original checks, the new test and a file identity check.
 3. Select **Empty cart regression** to inspect the result, then **Build review** to see what still needs a human decision.
 
 [Report viewer showing the simulated QA return, the replacement build and the passing empty-cart regression](docs/retest.png)
+
+### Retest directly from QA or design feedback
+
+With the [linked CLI](docs/onboarding.md), run `amw plan --report first/report.json --feedback qa.json --feedback design.json` from a project with an `amw.yaml`. One feedback file is enough if it includes a return. Review the private notes, original steps and additional checks before [running the replacement](docs/retest.md#direct-retest). This option is available in the development checkout.
 
 ### Try another workflow
 

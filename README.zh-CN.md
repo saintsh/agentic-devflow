@@ -7,7 +7,7 @@
 
 Agentic DevFlow 按 YAML 在本地运行检查。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。先在 Web 工作台体验一次退回和换包，再用 CLI 接入已有项目。
 
-**v0.3.0-preview.1** · 源码预览版 · macOS 和 Linux · 需要 Node.js 22 及以上和 Git · [上一版发布记录](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
+**v0.4.0-dev.0** · 本地开发版 · macOS 和 Linux · 需要 Node.js 22 及以上和 Git · [已发布的预览版](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
 
 ## 快速开始
 
@@ -36,13 +36,17 @@ npm start
 npm run demo:retest
 ```
 
-用 Chromium 内核浏览器打开最后一条命令打印的 `Workbench.html`。示例会创建独立的临时 Git 项目。
+运行终端 `Tasks` 一行打印的命令，在原工作台查看原清单和本轮新增项。也可在 Chromium 浏览器中打开 `Workbench.html` 查看独立离线报告。示例会创建独立的临时 Git 项目。
 
 1. **首包 #101** 通过语法检查和有商品时的结算测试。模拟 QA 发现，空购物车也会跳到结算页。
 2. **换包 #102** 使用已知修复，并补上空购物车回归用例。DevFlow 重跑原有两项检查，执行新用例，最后核对交付文件。
 3. 选择「空购物车回归检查」查看结果，再进入「构建验收」，查看还需要谁确认。
 
 [查看独立报告阅读器截图](docs/retest.zh-CN.png)
+
+### 收到 QA 或设计反馈，直接复验
+
+[接入 CLI](docs/onboarding.md#中文操作指南) 后，在含 `amw.yaml` 的项目目录执行 `amw plan --report first/report.json --feedback qa.json --feedback design.json`。只收到一份退回意见时，保留对应的一个 `--feedback` 即可。核对私密意见、原清单和新增项后，[执行换包复验](docs/retest.md#中文操作指南)。该用法适用于当前开发版。
 
 ### 继续体验其他工作流
 

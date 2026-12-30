@@ -128,7 +128,7 @@ export function readReport(text) {
     if (gates.length) requireValid(gates.at(-1) === entries.at(-2) && gates.at(-1).gate.sha256 === report.build.sha256);
   }
   if (data.retest !== undefined) {
-    const { from, roles, requestSha256 } = data.retest ?? {};
+    const { from, roles, requestSha256, originalChecks } = data.retest ?? {};
     const prior = readBuild(from);
     const next = report.build;
     requireValid(next && prior.ticket === next.ticket && prior.platform === next.platform &&
@@ -139,6 +139,12 @@ export function readReport(text) {
       new Set(roles).size === roles.length && roles.every(r => r === 'qa' || r === 'design'));
     requireValid(typeof requestSha256 === 'string' && /^[a-f0-9]{64}$/.test(requestSha256));
     report.retest = { from: { ...prior, startedAt: from.startedAt }, roles, requestSha256 };
+    // Old reports have no scope map. Do not guess which steps were added.
+    if (originalChecks !== undefined) {
+      requireValid(Array.isArray(originalChecks) && originalChecks.length > 0 &&
+        originalChecks.every((n, i) => Number.isSafeInteger(n) && n > (originalChecks[i - 1] ?? 0) && n < last.check));
+      report.retest.originalChecks = originalChecks;
+    }
   }
   return report;
 }

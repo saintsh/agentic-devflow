@@ -11,7 +11,29 @@ npm run demo:retest
 
 Open the printed `Workbench.html`. In a disposable Git project, #101 passes syntax and full-cart tests. A simulated QA check catches an empty cart opening checkout. The demo applies a known edit and adds the missing regression test to #102. The two original checks and the new one run through the CLI. Both human decisions start empty. The demo uses no model, device or reviewer account.
 
-## 1. Export the current returns
+## Direct retest
+
+With the development CLI, use a passing [build report](build-review.md) and one or two feedback exports from that build. Run these commands in the project with the trusted `amw.yaml`. Replace the paths and build number with your own. Use `-f` on both commands if the replacement workflow is different.
+
+```sh
+amw plan --report first/report.json --feedback qa.json --feedback design.json
+
+# After reviewing the observations and fixing the app
+amw run --report first/report.json --feedback qa.json --feedback design.json \
+  --build 102 --artifact path/to/app.apk
+```
+
+- `plan` prints **private** observations plus `[original]` and `[added]` checks. It runs no checks. The CLI matches step names and order, so inspect the underlying scripts when they change.
+- A single `--feedback` works for either role or a combined export. Use files up to 16 KiB each and a report up to 1 MiB. At least one role must return the build. Conflicting decisions, mismatched builds and missing checks stop the operation before the workflow starts.
+- Each command reads the selected files again. If feedback or the workflow changes, preview again. Report and feedback paths are relative to the shell. The artifact is relative to the workflow. Retest inputs merge in memory. Commands come only from the local workflow.
+- `run` inherits the ticket and platform. Use a new build number and changed artifact. To request one Codex edit, see the clean revision rules below for `--fix-feedback`. This is opt-in.
+- Open the replacement report with `npm start -- --report path/to/report.json` from the DevFlow checkout. Search the task center for `本轮新增` to find additional checks. Earlier reports without scope information stay readable. Both roles need fresh review.
+
+## Retest with a saved request
+
+For v0.3 or a portable review request, use the following steps. Keep `--retest` separate from `--report` and `--feedback`.
+
+### 1. Export the current returns
 
 Start with a [passing, build-bound report](build-review.md). In **Build review**, merge the current decisions and select **Export retest request**. Alternatively, in a DevFlow source checkout, pass the report and one or two single-build feedback files to the command below. It prints the path of a newly generated `amw-retest.json` under `.amw/retests/`.
 
@@ -21,7 +43,7 @@ npm run retest -- first/report.json qa.json design.json
 
 The two routes produce the same request for the same input. You need at least one return. No need to wait for a pass from the other role. Conflicts and mismatched build identities stop the export. If another return arrives later, merge it and export again. Keep complete feedback for your team. A request carries the original build identity, workflow, checks, gate IDs and returned notes. Names, timing fields and pass comments are omitted. Review the free text for sensitive details.
 
-## 2. Inspect the scope and run the replacement
+### 2. Inspect the scope and run the replacement
 
 Use a trusted local workflow. Replace the example paths below with your own. The Android example assumes a return from [the original counter workflow](../examples/android/amw.yaml) and a later fix. Its [extended workflow](../examples/android/retest.yaml) retains the original tap test and adds the five [preflight checks](preflight.md). It installs the sample app and temporarily changes a disposable API 36 emulator's display settings. Follow the [Android setup](../examples/android/README.md).
 
@@ -35,7 +57,7 @@ ANDROID_SERIAL=emulator-5554 node dist/cli.js run -f examples/android/retest.yam
 - `run` inherits ticket and platform. The request path is relative to the terminal. The artifact path is relative to the YAML. A failed step, wrong ticket, reused build number or unchanged artifact blocks handoff. A different file still needs review.
 - For a developer-authored fix, use the command as shown. For **one optional Codex edit** add `--fix-feedback` to `run` on a clean checkout of the original clean revision. Use a trusted task after inspecting it. Only returned roles and notes are supplied as feedback data. Codex can read workspace files and send context to its service. Review the diff, then rebuild from a reviewed commit for a clean handoff. Do not combine `--retest` with `--task` or `--repair`.
 
-## 3. Hand back the result
+### 3. Hand back the result
 
 ```sh
 npm run workbench:offline -- next/report.json
@@ -49,6 +71,27 @@ If the previous review is in this browser, verify that it matches the request be
 ## 中文操作指南
 
 在仓库根目录执行 `npm ci` 和 `npm run demo:retest`，打开打印的 `Workbench.html`。示例在临时 Git 项目里演练空购物车问题。首包通过原检查，模拟 QA 发现漏测，脚本应用已知修复并补上一项回归检查。示例无需 Android SDK 或模型账号。
+
+### 开发版直接复验
+
+在含 `amw.yaml` 的工程目录里，指定首包的通过报告和对应的构建验收反馈。下方路径仅为示例。
+
+```sh
+amw plan --report first/report.json --feedback qa.json --feedback design.json
+
+# 看过意见、确认范围并完成修复后
+amw run --report first/report.json --feedback qa.json --feedback design.json \
+  --build 102 --artifact path/to/app.apk
+```
+
+- 只收到一份退回反馈时，两条命令都保留对应的一个 `--feedback`。单文件也可以包含两方意见。报告上限 1 MiB，单份反馈上限 16 KiB。至少一方退回才可复验。意见冲突、包身份不符、原检查丢失或顺序变化都会阻止执行。
+- `plan` 打印私密意见和检查范围，`[original]` 表示原清单，`[added]` 表示本轮新增。两条命令独立读取文件，在内存合并，输入变化后请重新预览。文件路径相对终端目录，安装包路径相对 YAML 目录。命令只来自本地工作流。
+- `run` 沿用需求与平台，要求新包号及不同的文件内容。需要额外检查时，两条命令都加上 `-f` 指定扩展后的工作流。默认不调用模型。可选的 `--fix-feedback` 仍要求原包和当前检出均为同一干净提交。
+- 在 DevFlow 源码根目录运行 `npm start -- --report 新报告路径`。任务中心可搜索「本轮新增」，查看退回角色、原包号和分角色检查通过数。旧报告未记录范围时不推断。检查通过仍需人工复验。
+
+### 使用独立复验任务
+
+v0.3 和需要单独交接任务文件的场景可沿用以下步骤。`--retest` 与直接复验参数互斥。
 
 1. **导出任务。** 在已绑定构建的「构建验收」中合并当前反馈，点击「导出复验任务」。也可运行 `npm run retest -- first/report.json qa.json design.json`，使用一份或两份单包反馈。至少一方退回即可生成，重复的同一份意见仅算一次。不同包或同一角色的冲突结论会被拒绝。后续又有退回时，合并后重新导出。
 2. **检查需求和范围。** 使用 `node dist/cli.js plan -f examples/android/retest.yaml --retest amw-retest.json`。这会在终端打印私密意见和本地命令，不执行工作流。保留原工作流名称、检查名称和顺序，以及原必测 ID。允许追加回归检查。名称不能证明测试逻辑等价，请复核脚本。

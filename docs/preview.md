@@ -1,4 +1,6 @@
-# Agentic DevFlow v0.3.0-preview.1
+# Agentic DevFlow v0.4.0-dev.0
+
+The [published v0.3 preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1) supports saved requests. This development checkout adds [direct feedback retests](retest.md#direct-retest).
 
 [English quick start](../README.md#quick-start) · [中文说明](#中文说明) · [中文快速开始](../README.zh-CN.md#快速开始)
 
@@ -33,6 +35,8 @@ The preview targets macOS and Linux. The Android sample uses a specific emulator
 Use trusted workflows only. Codex options can send project context, returned observations or up to 4,000 trailing characters of ordinary failed output to a configured model service. Private files can contain identifiers, notes, timestamps and device screenshots. Inspect them before sharing. [Security guidance](../SECURITY.md) · [Source packaging](../CONTRIBUTING.md#prepare-a-source-preview)
 
 ## 中文说明
+
+当前开发版可[直接读取 QA 与设计反馈](retest.md#中文操作指南)。已发布的 v0.3 使用独立复验任务。
 
 执行 `npm ci` 和 `npm start` 打开[原版 Web 工作台](workspace.md#中文操作指南)，可模拟 QA 复测和设计走查，或只读查看已完成的 CLI 检查。发布、设备和洞察视图仅供演示。接入已有项目时，先用 `amw init --auto --dry-run` [预览建议检查项](onboarding.md#中文操作指南)。
 

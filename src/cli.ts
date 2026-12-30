@@ -6,7 +6,7 @@ import { loadWorkflow } from './workflow.js';
 import { initialize } from './init.js';
 import { run } from './runner.js';
 import { buildInput, verifyArtifact } from './build.js';
-import { loadRetest } from './retest.js';
+import { loadRetest, type RetestInput } from './retest.js';
 
 const help = `Agentic DevFlow · amw
 
@@ -22,16 +22,20 @@ const help = `Agentic DevFlow · amw
   amw run --ticket ID --platform android --build 42 --artifact path/to/app.apk
   amw plan --retest request.json   Preview returned observations and the local checks
   amw run --retest request.json --build 43 --artifact path/to/app.apk [--fix-feedback]
+  amw plan --report first.json --feedback qa.json [--feedback design.json]
+  amw run --report first.json --feedback qa.json --build 43 --artifact path/to/app.apk
   amw verify-artifact --report path/to/report.json --artifact path/to/app.apk
 
 Use -f, --file <path> to select a workflow. Commands run from its directory.
 init --dry-run prints YAML without writing files or running any project commands.
 Build paths on run are relative to the workflow. Verification paths are relative to the shell.
-Review the workflow and notes before running. Retest alone makes no model calls.
+With plan or run, --report and one or two --feedback files merge returns in memory.
+Review the workflow and private notes with plan. Retest alone makes no model calls.
 --task, --repair and --fix-feedback can edit files and send context to Codex.`;
 
 async function main() {
-  const { values, positionals } = parseArgs({
+  const { values, positionals, tokens } = parseArgs({
+    tokens: true,
     allowPositionals: true,
     options: {
       file: { type: 'string', short: 'f' },
@@ -42,6 +46,7 @@ async function main() {
       artifact: { type: 'string' }, report: { type: 'string' },
       task: { type: 'string' },
       repair: { type: 'boolean' },
+      feedback: { type: 'string', multiple: true },
       retest: { type: 'string' }, 'fix-feedback': { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
@@ -54,6 +59,11 @@ async function main() {
     return console.log(pkg.version);
   }
   const [command] = positionals;
+  for (const name of ['report', 'retest']) {
+    if (tokens.filter(t => t.kind === 'option' && t.name === name).length > 1) {
+      throw new Error(`Select only one --${name} file`);
+    }
+  }
   if (command !== 'init' && (values.template !== undefined || values.auto ||
       values.target !== undefined || values.manager !== undefined || values['dry-run'])) {
     throw new Error('Only init accepts --template, --auto, --target, --manager and --dry-run');
@@ -69,7 +79,6 @@ async function main() {
     }
     return;
   }
-  if (values.report !== undefined) throw new Error('--report requires verify-artifact');
   if (positionals.length !== 1 || !command || !['init', 'plan', 'run'].includes(command)) {
     throw new Error('Use amw init, plan or run. See amw --help.');
   }
@@ -77,11 +86,20 @@ async function main() {
     throw new Error('Only run accepts --task and --repair');
   }
   if (values.task !== undefined && !values.task.trim()) throw new Error('Empty task');
-  if (values['fix-feedback'] && (command !== 'run' || !values.retest)) {
-    throw new Error('--fix-feedback requires run --retest');
+  let retestInput: RetestInput | undefined = values.retest;
+  if (values.report !== undefined || values.feedback) {
+    if (!values.report?.trim() || !values.feedback?.length || values.feedback.length > 2 ||
+        values.feedback.some(file => !file.trim()) || retestInput !== undefined) {
+      throw new Error('Use --report with one or two --feedback files, without --retest');
+    }
+    retestInput = { report: values.report, feedback: values.feedback };
   }
-  if (values.retest !== undefined && (command === 'init' || !values.retest.trim() || values.task || values.repair)) {
-    throw new Error('Use --retest <file> with plan or run, without --task or --repair');
+  if (retestInput !== undefined && (command === 'init' || values.retest?.trim() === '' ||
+      values.task || values.repair)) {
+    throw new Error('Retest with plan or run, without --task or --repair');
+  }
+  if (values['fix-feedback'] && (command !== 'run' || !retestInput)) {
+    throw new Error('--fix-feedback requires run with --retest or --report and --feedback');
   }
   if (command !== 'run' && [values.ticket, values.platform, values.build, values.artifact].some(v => v !== undefined)) {
     throw new Error('Build review options require run');
@@ -102,7 +120,7 @@ async function main() {
     return console.log(`Created ${file}. Review the commands with ${plan}.`);
   }
   const workflow = loadWorkflow(path);
-  const retest = values.retest ? await loadRetest(values.retest, workflow) : undefined;
+  const retest = retestInput ? await loadRetest(retestInput, workflow) : undefined;
   console.log(`AMW  ${workflow.name}`);
   if (command === 'plan') {
     if (retest) {
@@ -111,7 +129,8 @@ async function main() {
       for (const r of retest.returns) console.log(`  ${r.role} · ${JSON.stringify(r.note)}`);
     }
     workflow.steps.forEach((step, i) => {
-      console.log(`${i + 1}. ${step.name} (${step.timeout}s)  ${JSON.stringify(step.run)}`);
+      const scope = !retest ? '' : retest.originalChecks.includes(i + 1) ? '[original] ' : '[added] ';
+      console.log(`${i + 1}. ${scope}${step.name} (${step.timeout}s)  ${JSON.stringify(step.run)}`);
       if (step.gate) console.log(`   Gate  ${step.gate.join(', ')}`);
     });
     return;

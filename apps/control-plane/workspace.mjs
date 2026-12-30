@@ -120,11 +120,28 @@ function review(r, path, body) {
   return {};
 }
 
+// Group the measured checks without copying free-form measurements or feedback.
+function gateSummary(gate) {
+  if (!gate?.checks) return;
+  return [['qa', 'QA'], ['design', '设计']].flatMap(([role, label]) => {
+    const items = gate.checks.filter(c => c.id.startsWith(role + '.'));
+    return items.length ? [label + ' ' + items.filter(c => c.status === 'passed').length + '/' + items.length] : [];
+  }).join(' · ');
+}
+
 // Import validated CLI data only as task history. A successful CLI run is never a signed build.
 function fromReport(report) {
   const { build, entries, workflow, startedAt, retest } = report;
   const ticket = build?.ticket ?? 'LOCAL';
   const number = build ? ' · #' + build.number : '';
+  const last = entries.at(-1);
+  const original = retest?.originalChecks && new Set(retest.originalChecks);
+  const returned = retest?.roles.map(role => role === 'qa' ? 'QA' : '设计').join('、');
+  function scope(step) {
+    if (!original || step.kind !== 'check' || step.attempt !== last.attempt) return;
+    if (step === last) return '交付文件核对';
+    return original.has(step.check) ? '原清单' : '本轮新增';
+  }
   const r = fresh({ title: workflow.slice(0, 218) + number, prdMarkdown: 'DevFlow 本机检查报告，仅供核对。',
     platforms: build && targets.includes(build.platform) ? [build.platform] : ['android'] }, 'RUN-' + ticket);
   r.reportOnly = true;
@@ -135,7 +152,9 @@ function fromReport(report) {
   r.currentStage = 'kmp_dev_cr';
   r.detail = 'CLI 检查' + (report.status === 'passed' ? '通过' : '未通过') + '，不计入正式验收';
   r.prdMarkdown = [r.detail, build && build.platform + ' · ' + ticket + number, build && 'SHA-256 ' + build.sha256,
-    retest && '复验自 #' + retest.from.number].filter(Boolean).join('\n');
+    retest && '复验自 #' + retest.from.number + ' · ' + returned + ' 退回，仍需人工复验',
+    original && '原清单 ' + original.size + ' 项 · 本轮新增 ' + (last.check - 1 - original.size) + ' 项',
+  ].filter(Boolean).join('\n');
   r.cockpit.role = 'rd';
   r.cockpit.tasks = entries.map((step, n) => ({
     jobId: 'CLI-' + (n + 1), label: step.name, node: step.kind, revision: 1, attempt: step.attempt,
@@ -143,7 +162,8 @@ function fromReport(report) {
     verifier: 'CLI', approver: '未签收', status: step.status === 'passed' ? 'completed' :
       step.status === 'cancelled' ? 'cancelled' : 'failed',
     summary: [step.status, step.durationMs + ' ms', build && build.platform + number,
-      retest && '复验自 #' + retest.from.number].filter(Boolean).join(' · '),
+      retest && '复验自 #' + retest.from.number, returned && returned + ' 退回', scope(step), gateSummary(step.gate),
+    ].filter(Boolean).join(' · '),
     ...(step.kind === 'check' && { inputHash: String(step.check) })
   }));
   r.readiness = readiness(r);

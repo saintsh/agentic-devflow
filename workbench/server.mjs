@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto';
-import { constants, closeSync, fstatSync, openSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { maxBytes, readReport } from './report.mjs';
+import { loadSnapshot } from './inputs.mjs';
+export { loadSnapshot, readLocal } from './inputs.mjs';
 
 const host = '127.0.0.1';
 const assets = new Map([
@@ -11,21 +12,6 @@ const assets = new Map([
   ['review.mjs', 'text/javascript'], ['report.mjs', 'text/javascript'], ['mark.svg', 'image/svg+xml'],
   ['build-review.mjs', 'text/javascript'], ['build-view.mjs', 'text/javascript'],
 ]);
-
-export function readLocal(file, limit = maxBytes) {
-  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    const info = fstatSync(fd);
-    if (!info.isFile() || info.size > limit) throw new Error('Expected a regular JSON file within the size limit');
-    return readFileSync(fd, 'utf8');
-  } finally {
-    closeSync(fd);
-  }
-}
-
-export function loadSnapshot(file) {
-  return readReport(readLocal(file));
-}
 
 export function latestDemo() {
   const dir = fileURLToPath(new URL('../examples/quickstart/.amw/runs/', import.meta.url));

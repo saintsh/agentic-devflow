@@ -14,7 +14,9 @@ With `--report` or `--latest-demo`, the Web Workbench serves selected fields fro
 
 Treat a [retest request](docs/retest.md) as private, editable input. It contains the prior build identity, workflow and check labels, and the returned notes. A reviewer can include sensitive text or instructions in a note. Inspect the file, local workflow and Git checkout first. `amw plan --retest` prints the notes to the terminal. Only `--fix-feedback` puts those notes in the Codex prompt. A prompt is no isolation boundary. Review code, test changes, agent logs and screenshots before sharing.
 
-The new report retains the prior build identity, returning roles and a digest of the request. The optional two-file offline export embeds return text. The digest can detect an accidentally swapped input and provides no authentication. Keep the original report and feedback separately.
+Direct retests read one explicitly selected report and one or two feedback files into memory. `plan` prints private returned notes. Keep them out of shared terminal logs. `run` reads the inputs again. Check that they have not changed since previewing. Only trusted local YAML supplies commands.
+
+The new report retains the prior build identity, returning roles, original check positions and a digest of the request. The optional two-file offline export embeds return text. The digest can detect an accidentally swapped input and provides no authentication. Keep the original report and feedback separately.
 
 Preflight adapters run as trusted local commands. Keep measurements free of secrets. The Workbench shows their details, including in pilot packs and private offline snapshots. With `--repair`, failed gate IDs and details enter the repair request. An agent with workspace access may also read other local files. Review changes to the application, adapters and tests before relying on a retry.
 

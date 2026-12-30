@@ -174,3 +174,130 @@ test('one opt-in edit receives only returns, rechecks everything and keeps ordin
     assert.equal(verify(), 2);
   }
 });
+
+const direct = ['--report', '.amw/first.json', '--feedback', '.amw/design.json'];
+const both = [...direct, '--feedback', '.amw/qa.json'];
+const replacement = ['--build', '102', '--artifact', 'app.dat'];
+
+test('direct input matches the exported request, labels scope and writes no intermediate file', t => {
+  const p = project(t);
+  p.workflow.steps.splice(1, 0, p.step('Rotation'));
+  p.write('amw.yaml', p.workflow);
+  const plan = p.invoke(cli, 'plan', ...both);
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.equal(plan.stdout, p.invoke(cli, 'plan', '--retest', '.amw/task.json').stdout);
+  assert.match(plan.stdout, /1\. \[original\] Build.*\n2\. \[added\] Rotation.*\n3\. \[original\] Tap/);
+  assert.match(plan.stdout, /design · "Button/);
+  assert.doesNotMatch(plan.stdout, /Private alias|Private pass note/);
+  assert.equal(p.read('.amw/order'), '');
+  p.write('app.dat', 'new build');
+  const run = p.invoke(cli, 'run', ...both, ...replacement);
+  assert.equal(run.status, 0, run.stderr);
+  const next = p.report(run);
+  assert.equal(p.read('.amw/order'), 'Build Rotation Tap ');
+  assert.deepEqual(next.retest.originalChecks, [1, 3]);
+  assert.deepEqual(next.retest.roles, ['design']);
+  assert.equal(next.retest.from.id, p.first.build.id);
+  // The optional private appendix also works if the same feedback is exported later.
+  assert.match(viewer(next, p.file('.amw/task.json')), /Button under/);
+  assert.doesNotMatch(run.stdout + run.stderr + p.read(run.stdout.match(/^Report  (.+)$/m)[1]),
+    /Button under|Private alias|Private pass note|\.amw\/design|\.amw\/first/);
+  assert.equal(existsSync(p.file('.amw/retests')), false);
+  assert.equal(existsSync(p.file('.amw/prompt')), false);
+  assert.deepEqual(revise(next, p.rounds, start).at(-1).decisions, []);
+  for (const positions of [[], [0], [1, 1], [3, 2], [4], [1.5], 'all', [null]]) {
+    const invalid = { ...next, retest: { ...next.retest, originalChecks: positions } };
+    assert.throws(() => readReport(JSON.stringify(invalid)), /Invalid/);
+  }
+  delete next.retest.originalChecks;
+  assert.equal(readReport(JSON.stringify(next)).retest.originalChecks, undefined);
+});
+
+test('two direct returns reach an explicitly requested feedback edit in stable role order', t => {
+  const p = project(t);
+  const qa = JSON.parse(p.read('.amw/qa.json'));
+  qa.decisions[0].result = 'return';
+  qa.decisions[0].note = 'Lost state';
+  p.write('.amw/qa.json', qa);
+  const plan = p.invoke(cli, 'plan', ...both);
+  assert.equal(plan.stdout, p.invoke(cli, 'plan', '--report', '.amw/first.json',
+    '--feedback', '.amw/qa.json', '--feedback', '.amw/design.json').stdout);
+  const run = p.invoke(cli, 'run', ...both, ...replacement, '--fix-feedback');
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(p.report(run).retest.roles, ['qa', 'design']);
+  assert.deepEqual(JSON.parse(p.read('.amw/prompt').trimEnd().split('\n').at(-1)), {
+    returns: [{ role: 'qa', note: 'Lost state' }, { role: 'design', note: reason }],
+  });
+  assert.doesNotMatch(p.read('.amw/prompt'), /Private alias|handoffMinutes|APP-42/);
+  assert.equal(p.read('.amw/order'), 'Build Tap ');
+});
+
+test('direct retests stop before commands on mismatched, conflicting or malformed inputs', t => {
+  const p = project(t);
+  const edited = JSON.parse(p.read('.amw/design.json'));
+  edited.decisions[0].note = 'conflicting response';
+  p.write('.amw/conflict.json', edited);
+  edited.build.sha256 = 'a'.repeat(64);
+  p.write('.amw/other.json', edited);
+  p.write('.amw/invalid', '{"data":PRIVATE_MARKER}');
+  p.write('.amw/oversized', ' '.repeat(16385));
+  symlinkSync('design.json', p.file('.amw/link'));
+  const take = file => ['--report', '.amw/first.json', '--feedback', '.amw/' + file];
+  const refuse = (...args) => {
+    const r = p.invoke(cli, 'run', ...args, ...replacement);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.doesNotMatch(r.stdout + r.stderr, /PRIVATE_MARKER|Button under|Private alias|Private pass note|Report  /);
+  };
+  for (const file of ['qa.json', 'invalid', 'other.json', 'oversized', 'link', 'nonexistent']) refuse(...take(file));
+  for (const extra of [['--feedback', '.amw/conflict.json'], ['--retest', '.amw/task.json'],
+    ['--report', '.amw/first.json'], ['--task', 'edit'], ['--repair'], ['--feedback', '']]) refuse(...direct, ...extra);
+  refuse('--feedback', '.amw/design.json');
+  refuse('--report', '.amw/first.json');
+  refuse(...both, '--feedback', '.amw/qa.json');
+  refuse('--report', '.amw/invalid', '--feedback', '.amw/design.json');
+  refuse(...direct, '--platform', 'ios');
+  p.write('amw.yaml', { ...p.workflow, steps: [p.step('Build')] });
+  refuse(...direct);
+  p.write('.amw/first.json', { ...p.first, status: 'failed' });
+  refuse(...direct);
+  assert.equal(p.read('.amw/order'), '');
+  assert.equal(existsSync(p.file('.amw/prompt')), false);
+});
+
+test('a direct return still rejects unchanged bytes and accepts an identical reimport only once', t => {
+  const p = project(t);
+  const args = [...direct, '--feedback', '.amw/design.json', ...replacement];
+  const unchanged = p.invoke(cli, 'run', ...args);
+  assert.equal(unchanged.status, 1, unchanged.stderr);
+  assert.equal(p.report(unchanged).entries.at(-1).artifactError, 'unchanged');
+  assert.equal(p.report(unchanged).build, undefined);
+  p.write('app.dat', 'updated');
+  const next = p.report(p.invoke(cli, 'run', ...args));
+  assert.deepEqual(next.retest.roles, ['design']);
+});
+
+test('direct feedback cannot drop prior QA or design gates and never runs commands from a file', t => {
+  const p = project(t);
+  const first = structuredClone(p.first);
+  const ids = ['qa.tap', 'design.button'];
+  first.entries[1].gate = {
+    sha256: first.build.sha256, checks: ids.map(id => ({ id, status: 'passed', detail: 'private measurement' })),
+  };
+  p.write('.amw/first.json', first);
+  const design = JSON.parse(p.read('.amw/design.json'));
+  design.run = ['node', '-e', "require('fs').writeFileSync('unexpected', '')"];
+  p.write('.amw/design.json', design);
+  const plan = () => p.invoke(cli, 'plan', ...direct);
+  assert.equal(plan().status, 2);
+  p.workflow.steps[1].gate = ['qa.tap'];
+  p.write('amw.yaml', p.workflow);
+  assert.equal(p.invoke(cli, 'run', ...direct, ...replacement).status, 2);
+  p.workflow.steps[1].gate.push('design.button', 'qa.rotation');
+  p.write('amw.yaml', p.workflow);
+  const out = plan();
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /Gate  qa.tap, design.button, qa.rotation/);
+  assert.doesNotMatch(out.stdout, /unexpected|private measurement/);
+  assert.equal(existsSync(p.file('unexpected')), false);
+  assert.equal(p.read('.amw/order'), '');
+});
