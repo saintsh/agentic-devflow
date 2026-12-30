@@ -1,0 +1,128 @@
+.mr-box,
+.mr-decisions article {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.mr-box table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  color: var(--text);
+}
+.mr-box th,
+.mr-box td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.mr-box th:first-child {
+  text-align: left;
+}
+.mr-box th[scope="row"] small {
+  font-weight: 500;
+  display: inline-block;
+  background: #e8edf6;
+  color: #294764;
+  border-radius: 5px;
+  padding: 0 6px;
+}
+.mr-box thead {
+  background: #f7f9fc;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mr-box td:nth-child(2) b {
+  color: #10665c;
+}
+.mr-box td i {
+  margin: 3px 0 -5px auto;
+  display: block;
+  background: #429584;
+  height: 3px;
+  border-radius: 6px;
+}
+.mr-box details {
+  padding: 12px 16px;
+}
+.mr-box details + details {
+  border-top: 1px solid var(--border);
+}
+.mr-box summary {
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.mr-box summary small {
+  float: right;
+  font-weight: 400;
+}
+.mr-box details p {
+  margin-top: 7px;
+}
+.mr-decisions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mr-decisions article {
+  padding: 14px 16px;
+}
+.mr-decisions article[data-active="true"] {
+  background: #eff8f5;
+  border-color: #7fbcaf;
+}
+.mr-decisions article p {
+  margin: 4px 0;
+}
+@media (max-width: 1050px) {
+  .mr-box th,
+  .mr-box td {
+    padding: 10px 7px;
+  }
+}
+@media (max-width: 840px) {
+  .mr-box table,
+  .mr-box tbody {
+    display: block;
+  }
+  .mr-box thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .mr-box tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mr-box th,
+  .mr-box td {
+    display: block;
+    text-align: left;
+    border: none;
+    padding: 0;
+  }
+  .mr-box th {
+    grid-column: span 2;
+  }
+  .mr-box td:before {
+    display: block;
+    content: attr(data-label);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .mr-box td i {
+    margin-left: 0;
+  }
+  .mr-box summary small {
+    float: none;
+  }
+  .mr-decisions {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,6 +3,8 @@
 [![CI](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml)
 [English](README.md) · [快速开始](#快速开始) · [接入自己的项目](#接入自己的项目) · [预览版说明](docs/preview.md#中文说明) · [Apache-2.0](LICENSE)
 
+> **[ClientAgentOS 完整框架入口](framework/README.zh-CN.md)**　需要原版工作台、持久化任务和 SQLite 记录时，进入 `framework/` 启动。下面的根目录命令仍用于 DevFlow CLI 和报告演练。两套工作区的数据独立保存。
+
 **修复后，让 QA 看清失败用例有没有重跑，手里的包是不是测过的那一版。**
 
 Agentic DevFlow 按 YAML 在本地运行检查。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。先在 Web 工作台体验一次退回和换包，再用 CLI 接入已有项目。

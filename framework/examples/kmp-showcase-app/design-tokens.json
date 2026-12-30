@@ -1,0 +1,27 @@
+{
+  "colors": {
+    "surfacePrimary": "#FFFFFF",
+    "surfaceCard": "#F7F8FA",
+    "textPrimary": "#111827",
+    "textSecondary": "#6B7280",
+    "brandPrimary": "#2563EB",
+    "dangerPrimary": "#DC2626"
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16
+  },
+  "typography": {
+    "titleMedium": { "fontSizeSp": 16, "lineHeightSp": 22 },
+    "bodyMedium": { "fontSizeSp": 14, "lineHeightSp": 20 },
+    "priceLarge": { "fontSizeSp": 20, "lineHeightSp": 26 }
+  }
+}

@@ -5,9 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-const localNames = new Set(['.amw', '.gradle', 'dist', 'node_modules', 'build', 'local.properties', 'report.json']);
+const localNames = new Set(['.amw', '.agentic-os', '.worktrees', 'agentic.config.yaml', '.gradle', 'dist', 'node_modules', 'build', 'local.properties', 'report.json']);
 function privateName(segment) {
-  return localNames.has(segment.toLowerCase()) || /^\.env(?:\.|$)/i.test(segment) ||
+  return localNames.has(segment.toLowerCase()) || /\.local\.(?:json|ya?ml)$/i.test(segment) || /^\.env(?:\.|$)/i.test(segment) ||
     /^(?:amw-)?(?:feedback|retest|pilot)(?:[-.].*)?\.(?:json|csv)$/i.test(segment) ||
     /^amw-handoff.*\.md$/i.test(segment) ||
     /\.(?:apk|aab|ipa|hap|log|sqlite\d*|keystore|jks|p12|pem|key|mobileprovision|tgz|zip)$/i.test(segment);
@@ -30,6 +30,7 @@ function pack() {
     const tab = line.indexOf('\t');
     const path = line.slice(tab + 1);
     if (!/^100(?:644|755) blob /.test(line) || tab < 1 || !path ||
+        (path.startsWith('framework/config/') && !['framework/config/README.md', 'framework/config/reference.example.json'].includes(path)) ||
         /[\x00-\x1f\x7f]/.test(path) || path.split('/').some(privateName)) {
       throw new Error('Review the tracked file list for private output, nonregular files or unsafe names');
     }

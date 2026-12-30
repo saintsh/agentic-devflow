@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "bundleId": "qa-bug-android-1042",
+  "kind": "bug",
+  "title": "大额优惠券叠加后结算总价未正确重置错误状态",
+  "description": "QA 提单：提交失败提示错误后，重新输入有效优惠券并点击提交，页面偶发仍保留上次失败状态。通过端侧 Inspector SDK 采集完整 MVI 状态与脱敏网络回放。",
+  "platform": "android",
+  "osVersion": "Android 15",
+  "deviceModel": "Pixel 9 Pro",
+  "theme": "dark",
+  "fontScale": 1.0,
+  "route": "checkout/summary",
+  "moduleHint": "shared/checkout",
+  "stateSnapshot": {
+    "items": [
+      { "skuId": "sku-1", "title": "KMP Pro Hoodie", "unitPriceCents": 12900, "quantity": 1 }
+    ],
+    "couponCode": "OLD50",
+    "discountCents": 5000,
+    "isSubmitting": false,
+    "errorMessage": "NETWORK_TIMEOUT"
+  },
+  "recentIntents": [
+    { "name": "SubmitOrder", "offsetMs": -4200 },
+    { "name": "SubmitFailed", "payload": { "message": "NETWORK_TIMEOUT" }, "offsetMs": -1200 },
+    { "name": "ApplyCoupon", "payload": { "code": "WELCOME20", "discountCents": 2000 }, "offsetMs": -300 }
+  ],
+  "networkHar": [
+    {
+      "method": "POST",
+      "url": "https://api.example.com/v1/checkout/submit",
+      "status": 504,
+      "durationMs": 3002,
+      "requestBody": "{\"coupon\":\"OLD50\",\"token\":\"[REDACTED]\"}",
+      "responseBody": "{\"error\":\"NETWORK_TIMEOUT\"}"
+    }
+  ],
+  "uiNodeRef": {
+    "testTag": "checkout.screen.submit_button",
+    "composableName": "CheckoutSubmitButton",
+    "sourceFile": "shared/src/commonMain/kotlin/com/showcase/checkout/CheckoutContract.kt",
+    "sourceLine": 44
+  },
+  "logs": [
+    "CheckoutReducer: SubmitFailed(NETWORK_TIMEOUT)",
+    "CheckoutReducer: ApplyCoupon(WELCOME20, 2000)"
+  ]
+}

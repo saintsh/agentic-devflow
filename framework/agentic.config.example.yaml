@@ -1,0 +1,99 @@
+# ClientAgentOS Configuration (v0.1 Phase 0)
+# Copy to `agentic.config.yaml` and customize for your local or enterprise setup.
+
+project:
+  name: "kmp-showcase-app"
+  repo_root: "./examples/kmp-showcase-app"
+  stack_pack: "kmp-ohos"
+  targets:
+    - android
+    - ios
+    - harmonyos
+  tier0_fast_verifier: "jvm-skiko"
+
+execution:
+  # Preset options:
+  # - "triad": Role-based routing across Gemini CLI, Claude Code, and Codex CLI
+  # - "single-cli": Route all coding & reasoning tasks to one primary CLI
+  preset: "triad"
+
+  role_routing:
+    # PRD + Figma multimodal ingestion, gap analysis, visual critique & contract synthesis
+    spec_and_visual: "gemini-cli"
+    # KMP feature generation, UI walkthrough repair & bug root-cause patching
+    coding_and_fix: "claude-code"
+    # Repro-First failing test synthesis & strict anti-reward-hacking audit
+    repro_and_audit: "codex-cli"
+
+  # Cross-Harness Fallback: if primary driver fails verification after retry budget,
+  # automatically hand off the same Repro Bundle to the next CLI before escalating to human R&D.
+  fallback_chain:
+    - "claude-code"
+    - "codex-cli"
+    - "gemini-cli"
+
+  drivers:
+    agy-cli:
+      command: "agy"
+      auth_mode: "local-login"     # Reuses personal Antigravity subscription (no API key required)
+      timeout_sec: 900
+    gemini-cli:
+      command: "gemini"
+      auth_mode: "local-login"     # local-login | api-key | vertex
+      timeout_sec: 900
+      sandbox: "workspace-only"
+    claude-code:
+      command: "claude"
+      auth_mode: "local-login"     # local-login | api-key | vertex | bedrock
+      timeout_sec: 900
+      max_budget_usd: 2.0
+      bare_in_api_mode: true
+      strict_mcp_config: true
+    codex-cli:
+      command: "codex"
+      auth_mode: "local-login"     # local-login | api-key | azure
+      timeout_sec: 900
+      sandbox: "workspace-write"
+    cursor-agent:
+      command: "cursor-agent"
+      auth_mode: "local-login"     # local-login | api-key
+      timeout_sec: 900
+      sandbox: "enabled"
+
+  lightweight_tasks:
+    # "reuse-cli" uses the configured CLI driver (zero extra API integration during prototyping);
+    # "direct-api" uses lightweight structured API calls for production speed & low cost.
+    mode: "reuse-cli"
+
+verification:
+  max_inner_iterations: 3
+  repro_first_required: true
+  anti_reward_hacking:
+    forbid_test_deletion: true
+    forbid_ignore_annotations: true
+    forbid_empty_catch: true
+    forbid_raw_hex_colors: true
+    forbid_magic_dp_in_ui: true
+    max_changed_files_for_auto_tier: 8
+
+autonomy:
+  default_level: "L2"
+  rules:
+    - match_kind: "ui_token_fix"
+      level: "L4"
+      require_visual_pass: true
+    - match_kind: "qa_bug_fix"
+      level: "L3"
+      require_repro_red_to_green: true
+      blocked_paths:
+        - "**/payment/**"
+        - "**/auth/**"
+        - "**/database/migration/**"
+    - match_kind: "spec_to_feature"
+      level: "L2"
+      require_pre_walkthrough: true
+
+storage:
+  driver: "sqlite"
+  sqlite_path: ".agentic-os/state.sqlite"
+  artifacts_dir: ".agentic-os/artifacts"

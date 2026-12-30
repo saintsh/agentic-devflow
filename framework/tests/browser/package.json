@@ -1,0 +1,12 @@
+{
+  "name": "framework-browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browser": "playwright install chromium --only-shell",
+    "test": "node interactions.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

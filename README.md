@@ -3,6 +3,8 @@
 [![CI](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Use your own project](#use-your-own-project) · [Preview notes](docs/preview.md) · [Apache-2.0](LICENSE)
 
+> **[ClientAgentOS framework](framework/README.md)** · For the full Web Workbench with durable jobs and a local SQLite database, start in `framework/`. The root commands below run the DevFlow CLI and its report preview. The two workspaces keep separate data.
+
 **Run your project's checks after a fix and show QA which build passed.**
 
 Agentic DevFlow runs local checks from YAML, can ask Codex for one repair and repeats the original checks. Try the handoff in the Web Workbench, then run checks on your own project with the CLI.

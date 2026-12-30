@@ -1,0 +1,226 @@
+.ek {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  scroll-margin-top: 72px;
+}
+.ek-near {
+  margin: 12px 0;
+  padding: 14px;
+  gap: 6px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.ek h1,
+.ek p,
+.ek dd {
+  margin: 0;
+}
+.ek h1 {
+  font-size: 23px;
+  color: var(--text);
+}
+.ek header,
+.ek-heading,
+.ek nav,
+.ek-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ek header,
+.ek-heading {
+  justify-content: space-between;
+}
+.ek header p,
+.ek footer,
+.ek-heading span,
+.ek dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ek-stats,
+.ek-list {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.ek-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ek-stats > div {
+  padding-left: 20px;
+}
+.ek-stats > div + div {
+  border-left: 1px solid var(--border);
+}
+.ek-stats b {
+  display: block;
+  font-size: 24px;
+  color: var(--text);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.ek-stats > div:nth-child(2) b {
+  color: var(--green-ink);
+}
+.ek form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+}
+.ek form input {
+  min-width: 0;
+  width: 100%;
+}
+.ek nav button {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font: inherit;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: none;
+}
+.ek nav button:hover {
+  background: var(--surface);
+}
+.ek nav button[aria-pressed="true"] {
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+.ek summary {
+  cursor: pointer;
+  color: var(--primary-ink);
+}
+.ek-entry + .ek-entry {
+  border-top: 1px solid var(--border);
+}
+.ek-entry > summary {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  color: var(--text);
+}
+.ek-entry > summary::-webkit-details-marker {
+  display: none;
+}
+.ek-entry > summary:after {
+  content: "＋";
+  font-size: 17px;
+  color: var(--muted);
+}
+.ek-entry[open] > summary:after {
+  content: "−";
+}
+.ek-kind,
+.ek-state {
+  color: var(--primary-ink);
+  background: var(--primary-soft);
+  font-size: 12px;
+  padding: 2px 6px;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 5px;
+}
+.ek-kind[data-kind="incident"] {
+  background: var(--red-soft);
+  color: var(--red-ink);
+}
+.ek-kind[data-kind="feedback"],
+.ek-kind[data-kind="repair"] {
+  background: var(--purple-soft);
+  color: var(--purple-ink);
+}
+.ek-state {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+.ek-state[data-off="true"] {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+}
+.ek-state[data-ok="true"] {
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+.ek-body {
+  border-left: 3px solid var(--primary);
+  margin: 0 16px 14px;
+  padding: 4px 14px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ek-body dl {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 5px;
+  margin: 0;
+}
+.ek-body code {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.ek-hint {
+  color: var(--amber-ink);
+}
+.ek-entry,
+.ek-body,
+.ek p {
+  overflow-wrap: anywhere;
+}
+.ek-links button {
+  white-space: normal;
+  text-align: left;
+}
+@media (max-width: 650px) {
+  .ek-entry > summary {
+    grid-template-columns: 60px auto 16px;
+    gap: 6px 9px;
+    padding: 11px;
+  }
+  .ek-entry > summary strong {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .ek-state {
+    justify-self: start;
+  }
+  .ek-body {
+    padding: 0 9px;
+    margin: 0 8px 12px;
+  }
+  .ek-stats > div {
+    padding: 0;
+    text-align: center;
+    font-size: 11px;
+  }
+  .ek-stats b {
+    font-size: 20px;
+  }
+  .ek nav button {
+    padding: 4px 8px;
+  }
+  .ek form {
+    gap: 5px;
+  }
+  .ek form button {
+    padding: 6px 8px;
+  }
+}

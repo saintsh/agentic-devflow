@@ -1,5 +1,7 @@
 # Roadmap
 
+The table covers the standalone DevFlow CLI. The [ClientAgentOS workspace](framework/README.md) includes a separate service, original UI, task queue, verification engines and KMP example. Its device, signing and team integrations require independent configuration.
+
 Agentic DevFlow connects code changes to repeatable checks and a reviewable record of each attempt. The CLI should stay usable without a running server, hosted account or monitoring provider.
 
 | Stage | What a contributor can verify | State |
@@ -15,7 +17,7 @@ Agentic DevFlow connects code changes to repeatable checks and a reviewable reco
 | [Direct feedback retest](docs/retest.md#direct-retest) | Merge build-bound returns in memory and identify original and added checks in the Web Workbench. | Source preview |
 | [Repair on measured failure](docs/retest.md#optional-repair) | Recheck a clean candidate, request one optional edit for failed measurements and compare two attempts against their artifacts. Optionally [check edited paths](docs/retest.md#review-the-changed-files). | Source preview |
 | [Retest after review](docs/retest.md) | Export returns, preserve original checks, add regression coverage, reject unchanged packages and start a fresh review. | Local preview with a Git demo |
-| Platform coverage | Add an iOS simulator workflow using Xcode tools and a self-contained Kotlin Multiplatform example. The current detector covers only the default JVM test task in an existing KMP module. | Proposed |
+| Platform coverage | Add an iOS simulator workflow using Xcode tools and more Kotlin Multiplatform checks. Try the [standalone KMP example](framework/examples/kmp-showcase-app). The current detector covers only the default JVM test task in an existing KMP module. | Proposed |
 | Verification and review | Match acceptance criteria to checks, verify independent CI evidence and attach an approved, redacted summary to a pull request. | Proposed |
 | [Source packaging](CONTRIBUTING.md#prepare-a-source-preview) | Export a committed source ZIP, revision, tracked path list and checksums locally. | Local preview |
 | App release | Show the commit and build awaiting human approval before invoking any project release tools. | Proposed |

@@ -73,3 +73,40 @@ jobs:
       - run: npm test --prefix tests/browser
       - run: npm run prestart
       - run: npm run test:workspace
+
+  framework:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    env:
+      GIT_AUTHOR_NAME: Fixture
+      GIT_AUTHOR_EMAIL: fixture@example.invalid
+      GIT_COMMITTER_NAME: Fixture
+      GIT_COMMITTER_EMAIL: fixture@example.invalid
+    defaults:
+      run:
+        working-directory: framework
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install the workspace package manager
+        run: |
+          npm install --prefix "$RUNNER_TEMP/framework-tools" --no-audit --no-fund --ignore-scripts pnpm@12.29.0
+          echo "$RUNNER_TEMP/framework-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm validate:kmp
+      - run: pnpm test --maxWorkers=4 --minWorkers=1
+      - name: Check the original Web Workbench in a temporary database
+        run: |
+          npm ci --prefix tests/browser
+          npm run browser --prefix tests/browser
+          pnpm run test:ui

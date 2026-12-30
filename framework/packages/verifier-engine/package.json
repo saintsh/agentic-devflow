@@ -1,0 +1,28 @@
+{
+  "name": "@client-agent-os/verifier-engine",
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./native": {
+      "types": "./dist/native/runtime.d.ts",
+      "import": "./dist/native/runtime.js"
+    },
+    "./native/worker": "./dist/native/worker.js",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p native/tsconfig.json --noEmit false --outDir dist/native",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p native/tsconfig.json"
+  },
+  "dependencies": {
+    "@client-agent-os/core-types": "workspace:*",
+    "fflate": "0.8.2",
+    "saxes": "6.0.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "client-agent-os",
+  "version": "0.1.0-alpha.0",
+  "private": true,
+  "description": "Open-source Client Full-Lifecycle Agentic Engineering Control Plane (KMP Android + iOS + HarmonyOS First)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm run test:kmp && vitest run",
+    "test:watch": "vitest",
+    "aos": "tsx apps/cli/src/index.ts",
+    "workbench": "node apps/control-plane/dist/server.js",
+    "runner:macos": "tsx apps/macos-runner-agent/src/server.ts",
+    "mcp:server": "tsx packages/platform-mcp-server/src/bin.ts",
+    "benchmark": "pnpm aos benchmark",
+    "env:doctor": "pnpm aos doctor",
+    "validate:kmp": "pnpm aos validate-kmp examples/kmp-showcase-app",
+    "test:kmp": "cd examples/kmp-showcase-app && ./gradlew :shared:jvmTest --rerun-tasks --max-workers=3",
+    "start": "pnpm build && pnpm workbench",
+    "preview": "node scripts/preview.mjs",
+    "test:ui": "node tests/browser/interactions.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

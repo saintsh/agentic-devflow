@@ -1,0 +1,7 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "@showcase/harmonyos-checkout",
+  "version": "0.1.0",
+  "description": "HarmonyOS NEXT (ohosArm64) shell integrating ClientAgentOS KMP shared module via ovCompose/Kuikly bridge.",
+  "dependencies": {}
+}

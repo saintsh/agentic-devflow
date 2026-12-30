@@ -1,0 +1,108 @@
+.incident-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  scroll-margin-top: 72px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+.incident-review h1,
+.incident-review h2,
+.incident-review p {
+  margin: 0;
+}
+.incident-review h1 {
+  font-size: 23px;
+  color: var(--text);
+}
+.incident-review h2 {
+  font-size: 16px;
+  color: var(--text);
+}
+.ir-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ir-status {
+  border-left: 3px solid var(--primary);
+  border-radius: 4px;
+  padding: 12px 16px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+}
+.ir-status b {
+  font-size: 15px;
+}
+.ir-label {
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.incident-review ol {
+  display: grid;
+  list-style: none;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  margin: 14px 0;
+}
+.incident-review li {
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  text-align: center;
+  padding: 7px 0;
+  font-size: 12px;
+}
+.incident-review li[data-state="ok"] {
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+.incident-review li[data-state="stop"],
+.ir-label[data-blocked="true"] {
+  background: var(--red-soft);
+  color: var(--red-ink);
+}
+.incident-review summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+}
+.incident-review dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  overflow-wrap: anywhere;
+}
+.ir-pair {
+  display: contents;
+}
+.incident-review dd {
+  margin: 0;
+}
+.incident-review dt,
+.incident-review footer,
+.incident-review p {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 740px) {
+  .incident-review ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .incident-review .card {
+    padding: 14px;
+  }
+  .incident-review h2 {
+    font-size: 14px;
+  }
+  .incident-review h1 {
+    font-size: 20px;
+  }
+}
