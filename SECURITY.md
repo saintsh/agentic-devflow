@@ -6,13 +6,19 @@ An Agentic DevFlow workflow runs local programs with your permissions. Review th
 
 ## Workbench boundaries
 
+`npm start` opens the Web Workbench on 127.0.0.1. Use a trusted computer and an isolated browser profile. Anyone with access to this local port can read the selected data. The demonstration shares in-memory state between tabs and resets on server restart. Browser storage can retain drafts, preferences and history. Use synthetic inputs, keep the port private, stop the server and clear site data after use.
+
+With `--report` or `--latest-demo`, the Web Workbench serves selected fields from one completed CLI snapshot. These can include workflow and step names, a ticket, build number and artifact digest. Write requests are rejected. Neither the demonstration nor a passing check grants release approval.
+
+### Report viewer and feedback
+
 Treat a [retest request](docs/retest.md) as private, editable input. It contains the prior build identity, workflow and check labels, and the returned notes. A reviewer can include sensitive text or instructions in a note. Inspect the file, local workflow and Git checkout first. `amw plan --retest` prints the notes to the terminal. Only `--fix-feedback` puts those notes in the Codex prompt. A prompt is no isolation boundary. Review code, test changes, agent logs and screenshots before sharing.
 
 The new report retains the prior build identity, returning roles and a digest of the request. The optional two-file offline export embeds return text. The digest can detect an accidentally swapped input and provides no authentication. Keep the original report and feedback separately.
 
 Preflight adapters run as trusted local commands. Keep measurements free of secrets. The Workbench shows their details, including in pilot packs and private offline snapshots. With `--repair`, failed gate IDs and details enter the repair request. An agent with workspace access may also read other local files. Review changes to the application, adapters and tests before relying on a retry.
 
-The optional Workbench serves static files on 127.0.0.1. A report supplied at startup is read once, filtered and served under a randomized local URL. Do not share that URL, proxy the server or make it reachable from an untrusted network. Stop it with Ctrl+C when done. There is no team authentication.
+The separate `npm run workbench` viewer serves static files on 127.0.0.1. A report supplied at startup is read once, filtered and served under a randomized local URL. Do not share that URL, proxy the server or make it reachable from an untrusted network. Stop it with Ctrl+C when done. There is no team authentication.
 
 The browser reads selected files locally without uploading them. The viewer ignores log references, screenshots and extra properties. Workflow and step names can still contain sensitive information and will appear on screen. Treat the data as untrusted. The default Markdown export uses step numbers and skips user-provided names, identifiers and paths. Review the contents before copying or sharing.
 

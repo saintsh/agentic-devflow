@@ -5,8 +5,9 @@ Agentic DevFlow connects code changes to repeatable checks and a reviewable reco
 | Stage | What a contributor can verify | State |
 | --- | --- | --- |
 | Local checks | Run YAML steps, request one optional repair and inspect the results. Try the [Web and API checks](examples/quickstart) or [exercise a button on an Android emulator](examples/android). | Available |
-| [Existing projects](docs/onboarding.md) | Preview and generate Node.js, Android or KMP JVM checks using local project files. Select a target when several match. | Development |
-| Local Workbench | Import a run, compare attempts and export a minimal Markdown checklist. | Source preview |
+| [Existing projects](docs/onboarding.md) | Preview and generate Node.js, Android or KMP JVM checks using local project files. Select a target when several match. | Source preview |
+| [Web Workbench](docs/workspace.md) | Move from the inbox to QA and design, return a sample candidate or open a completed CLI report in the task center. | Local simulation and read-only CLI results |
+| Report viewer | Import a run, compare attempts and export a minimal Markdown checklist. | Source preview |
 | Review exercise | Practice QA retesting, design feedback, engineering takeover and replacement builds. | In-memory simulation |
 | [Build review](docs/build-review.md) | Compare one file with a run, exchange local QA and design notes and retest a replacement. | Local preview |
 | [Team pilot](docs/team-pilot.md) | Package two local builds for QA and design. Compare self-reported handoff time with a similar case. | Tool available locally · human trial pending |

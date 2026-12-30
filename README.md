@@ -3,18 +3,36 @@
 [![CI](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml/badge.svg)](https://github.com/saintsh/agentic-devflow/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Use your own project](#use-your-own-project) · [Preview notes](docs/preview.md) · [Apache-2.0](LICENSE)
 
-**Run your project's checks again after a fix and show QA exactly what passed.**
+**Run your project's checks after a fix and show QA which build passed.**
 
-Agentic DevFlow runs local build and test commands from YAML. It can ask Codex for one repair, rerun the checks and compare the results. The optional Workbench ties review notes to a specific file, so a replacement build starts with fresh QA and design decisions.
+Agentic DevFlow runs local checks from YAML, can ask Codex for one repair and repeats the original checks. Try the handoff in the Web Workbench, then run checks on your own project with the CLI.
 
-**v0.3.0-dev.0** · Development checkout for macOS and Linux · Node.js 22+ and Git · [Published preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
+**v0.3.0-preview.1** · Source preview for macOS and Linux · Node.js 22+ and Git · [Previous release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1)
 
 ## Quick start
 
-From the root of this source checkout or extracted archive, run the [retest demo](examples/retest/demo.mjs).
+From the source directory, start the Web Workbench.
 
 ```sh
 npm ci
+npm start
+```
+
+Open [the inbox](http://127.0.0.1:4310/inbox) or the address printed in the terminal. The first start installs the optional Web dependencies. The interface is in Chinese and retains the **ClientAgentOS** name.
+
+1. Open **BUG-201**. Choose **复测通过并关闭** and confirm with **确认关闭**.
+2. In the inbox, open **UI-101**, choose **退回并自动修复** and enter a design comment.
+3. Return to the inbox. **BUG-201** needs a fresh QA decision because the simulated candidate changed.
+
+![Web Workbench inbox with role filters and sample QA and design items](docs/workspace.png)
+
+The rehearsal uses synthetic data and in-memory state. It runs no model, device or deployment. Press Ctrl+C to stop. For real results, run `npm run demo` followed by `npm start -- --latest-demo` to inspect the steps as read-only tasks. [Modes, data handling and limits](docs/workspace.md)
+
+### Retest a replacement build with the CLI
+
+Run the [retest demo](examples/retest/demo.mjs) to try real checks with scripted feedback in the separate report viewer.
+
+```sh
 npm run demo:retest
 ```
 
@@ -24,7 +42,7 @@ Open the `Workbench.html` path printed by the last command in a Chromium browser
 2. **Build #102** includes a known fix and a new regression test. DevFlow runs both original checks, the new test and a file identity check.
 3. Select **Empty cart regression** to inspect the result, then **Build review** to see what still needs a human decision.
 
-![DevFlow Workbench showing the simulated QA return, the replacement build and the passing empty-cart regression](docs/retest.png)
+[Report viewer showing the simulated QA return, the replacement build and the passing empty-cart regression](docs/retest.png)
 
 ### Try another workflow
 
@@ -33,7 +51,7 @@ After `npm ci`, choose the path that fits your project.
 | Goal | Command | What to look for |
 | --- | --- | --- |
 | Check [Web and API behavior](examples/quickstart) | `npm run demo` | Web and app links resolve to the same product. The API returns product data or HTTP 404. Both tests run locally. |
-| Inspect that run | `npm run workbench -- --latest-demo` | Open the printed local URL. Stop the server with Ctrl+C. |
+| Inspect that run in the report viewer | `npm run workbench -- --latest-demo` | Open the printed local URL. Stop the server with Ctrl+C. |
 | See a predictable failure | `npm run demo:failure` | The empty-cart check deliberately exits with code 1. |
 | Watch an automatic retry | `npm run demo:repair` | A stand-in edits a disposable copy. The CLI reruns all checks. No model is used. |
 | Explore the [recorded retry](docs/workbench.png) | `npm run workbench` | Select the failed check, then **Retest** to jump to its second attempt. |
@@ -93,7 +111,7 @@ amw run
 
 [Automatic setup](docs/onboarding.md) recognizes Node.js scripts, Android application modules and the default Kotlin Multiplatform JVM test task. Multiple targets require a choice such as `--target :app`. Existing files are never overwritten.
 
-The [published v0.2 preview](docs/preview.md) uses manual templates. They still work in this checkout. Use `amw init --template node` for `npm test` or `amw init` for the Android starter. You can also write your own `amw.yaml`.
+The [published v0.2 preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1) uses manual templates. They still work in this checkout. Use `amw init --template node` for `npm test` or `amw init` for the Android starter. You can also write your own `amw.yaml`.
 
 ```yaml
 name: Check and build

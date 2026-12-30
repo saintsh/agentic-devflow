@@ -27,7 +27,7 @@ export function loadSnapshot(file) {
   return readReport(readLocal(file));
 }
 
-function latestDemo() {
+export function latestDemo() {
   const dir = fileURLToPath(new URL('../examples/quickstart/.amw/runs/', import.meta.url));
   const last = readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory())
     .map(d => d.name).sort().at(-1);

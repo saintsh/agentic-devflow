@@ -10,7 +10,9 @@ For [project detection](docs/onboarding.md) changes, add a temporary project in 
 
 ## Workbench changes
 
-The viewer is written in native JavaScript modules. It has no runtime dependencies. Use `npm run workbench` to open the recorded simulation, or `npm run workbench -- --latest-demo` after running the quick start.
+The Web Workbench starts at [App.tsx](apps/web-workbench/src/App.tsx). Keep its existing routes, five navigation groups, role and search state, return paths, shortcuts, layout and narrow-screen behavior. Propose visual or interaction changes separately, with before and after screenshots. Run `npm start` to check the inbox with synthetic data.
+
+The separate report viewer is written in native JavaScript modules. It has no runtime dependencies. Use `npm run workbench` to open the recorded simulation, or `npm run workbench -- --latest-demo` after running the quick start.
 
 - Keep report parsing, the UI and the review simulation separate. Extend `tests/workbench.test.mjs` for new states or report fields.
 - Browser tests have a separate lockfile. After the root `npm ci`, run the following from the repository root. The browser install step may require OS packages on Linux.
@@ -19,9 +21,11 @@ The viewer is written in native JavaScript modules. It has no runtime dependenci
 npm ci --prefix tests/browser
 npm run browser --prefix tests/browser
 npm test --prefix tests/browser
+npm run prestart
+npm run test:workspace
 ```
 
-Use the included synthetic sample for screenshots. Check English and Chinese, narrow and wide displays, and the exported Markdown. Browser tests never require a real agent or device.
+Use the included synthetic sample for screenshots. Check both viewport sizes in the Web Workbench. Check English, Chinese and the exported Markdown in the report viewer. Browser tests never require a real agent or device.
 
 ## Prepare a source preview
 

@@ -2,7 +2,7 @@
 
 [中文操作指南](#中文操作指南) · [Manual workflow](../README.md#use-your-own-project) · [Build review](build-review.md)
 
-Available in the v0.3 development checkout. The [v0.2 release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1) supports the manual templates.
+Available in the v0.3 source preview. The [v0.2 release](https://github.com/saintsh/agentic-devflow/releases/tag/v0.2.0-preview.1) supports the manual templates.
 
 ## Preview, save, review
 
@@ -46,7 +46,7 @@ Open the printed report in the [Workbench](build-review.md). If a tool cannot st
 
 ## 中文操作指南
 
-**先生成草稿。** 在 DevFlow 开发版目录执行 `npm ci`。可以在这里执行 `npm link`，也可以用 `node /绝对路径/dist/cli.js` 代替 `amw`。切换到已有工程并按原流程准备依赖。
+**先生成草稿。** 在 DevFlow 源码目录执行 `npm ci`。可以在这里执行 `npm link`，也可以用 `node /绝对路径/dist/cli.js` 代替 `amw`。切换到已有工程并按原流程准备依赖。
 
 ```sh
 amw init --auto --dry-run

@@ -1,8 +1,10 @@
-# Agentic DevFlow v0.2.0-preview.1
+# Agentic DevFlow v0.3.0-preview.1
 
 [English quick start](../README.md#quick-start) · [中文说明](#中文说明) · [中文快速开始](../README.zh-CN.md#快速开始)
 
 ## What to try
+
+Run `npm ci` and `npm start` for the [Web Workbench](workspace.md). Rehearse a QA return in Chinese, or load a completed CLI report as read-only tasks. The release, device and insights views are demonstrations. For an existing project, preview the [detected checks](onboarding.md) with `amw init --auto --dry-run`.
 
 From the source directory, run `npm ci` and `npm run demo:retest`. Open the printed HTML file in Chromium. Git and Node.js 22+ are required. The example runs real checks in an isolated project. QA feedback and the fix are scripted. No model or emulator is needed.
 
@@ -31,6 +33,8 @@ The preview targets macOS and Linux. The Android sample uses a specific emulator
 Use trusted workflows only. Codex options can send project context, returned observations or up to 4,000 trailing characters of ordinary failed output to a configured model service. Private files can contain identifiers, notes, timestamps and device screenshots. Inspect them before sharing. [Security guidance](../SECURITY.md) · [Source packaging](../CONTRIBUTING.md#prepare-a-source-preview)
 
 ## 中文说明
+
+执行 `npm ci` 和 `npm start` 打开[原版 Web 工作台](workspace.md#中文操作指南)，可模拟 QA 复测和设计走查，或只读查看已完成的 CLI 检查。发布、设备和洞察视图仅供演示。接入已有项目时，先用 `amw init --auto --dry-run` [预览建议检查项](onboarding.md#中文操作指南)。
 
 在源码目录执行 `npm ci` 和 `npm run demo:retest`，用 Chromium 内核浏览器打开打印的 HTML。需要 Node.js 22 及以上和 Git。示例会真实执行检查，使用模拟 QA 意见和已知修复，不调用模型或设备。
 
