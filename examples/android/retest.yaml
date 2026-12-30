@@ -12,4 +12,4 @@ steps:
   - name: Compact landscape at 200% font
     run: [node, preflight.mjs]
     timeout: 180
-    gate: [qa.tap, qa.edge, qa.rotation, design.title, design.button]
+    gate: [qa.tap, qa.edge, qa.rotation, design.title, design.button, design.counter_text]

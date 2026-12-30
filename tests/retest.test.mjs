@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { feedback, phase, retestRequest, revise } from '../workbench/build-review.mjs';
 import { readReport, handoff } from '../workbench/report.mjs';
 import { viewer } from '../workbench/offline.mjs';
+import { Workspace } from '../apps/control-plane/workspace.mjs';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 const collect = fileURLToPath(new URL('../workbench/retest.mjs', import.meta.url));
@@ -17,7 +18,7 @@ const record = (role, result, note) => ({ kind: 'record',
 const reason = 'Button under the bar </script><img src=x>';
 const flags = ['--retest', '.amw/task.json', '--build', '102', '--artifact', 'app.dat'];
 
-function project(t) {
+function project(t, extraStep) {
   const dir = mkdtempSync(join(tmpdir(), 'amw retest '));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const cwd = join(dir, 'app');
@@ -41,6 +42,10 @@ fs.writeFileSync('app.dat', 'replacement');
   write('app.dat', 'old');
   git('init', '-q');
   git('add', '-f', 'app.dat', 'amw.yaml');
+  if (extraStep) {
+    write('retest.yaml', { ...workflow, steps: [...workflow.steps, extraStep] });
+    git('add', '-f', 'retest.yaml');
+  }
   git('-c', 'commit.gpgSign=false', '-c', 'user.email=test@example.invalid', '-c', 'user.name=Test', 'commit', '-qm', 'Fixture');
   const read = path => readFileSync(file(path), 'utf8');
   const report = result => {
@@ -299,5 +304,114 @@ test('direct feedback cannot drop prior QA or design gates and never runs comman
   assert.match(out.stdout, /Gate  qa.tap, design.button, qa.rotation/);
   assert.doesNotMatch(out.stdout, /unexpected|private measurement/);
   assert.equal(existsSync(p.file('unexpected')), false);
+  assert.equal(p.read('.amw/order'), '');
+});
+
+// Run a real CLI with a local, deterministic stand-in. Only the final step measures the built file.
+function measuredProject(t, mode = 'repair') {
+  const p = project(t, {name: 'Display', gate: ['qa.tap', 'design.counter_text'], run: ['node', '-e', `
+    const fs = require('node:fs');
+    const mode = ${JSON.stringify(mode)};
+    const second = fs.existsSync('.amw/repair');
+    const ok = mode === 'passing' || (second && mode !== 'still failing');
+    const sha256 = require('node:crypto').createHash('sha256').update(fs.readFileSync('app.dat')).digest('hex');
+    if (mode === 'dirty') fs.writeFileSync('unexpected', 'edit');
+    if (mode === 'missing evidence') process.exit(1);
+    const checks = [
+      { id: 'qa.tap', status: 'passed', detail: 'private passing observation' },
+      { id: 'design.counter_text', status: ok ? 'passed' : 'failed', detail: ok ? '105 rows' : '66 rows' },
+    ];
+    const result = { format: 'amw.gate.v1', sha256: mode === 'wrong file' ? '0'.repeat(64) : sha256, checks };
+    fs.writeFileSync(process.env.AMW_GATE_DIR + '/result.json', JSON.stringify(result));
+    process.exitCode = ok ? 0 : 1;
+  `] });
+  p.write('../codex', `#!/usr/bin/env node
+const fs = require('node:fs');
+const prompt = fs.readFileSync(0, 'utf8');
+const isRepair = prompt.includes('"failedChecks"');
+fs.writeFileSync(isRepair ? '.amw/repair' : '.amw/edit', prompt, {flag:'wx'});
+if (${JSON.stringify(mode)} === 'model error') { console.error(prompt); process.exit(1); }
+const unchanged = isRepair && ${JSON.stringify(mode)} === 'unchanged';
+if (!unchanged) fs.writeFileSync('app.dat', isRepair ? 'fixed' : 'candidate');
+`);
+  return p;
+}
+
+const gated = ['run', '-f', 'retest.yaml', '--repair'];
+
+test('a passing gate after the feedback edit never requests another edit', t => {
+  const p = measuredProject(t, 'passing');
+  const result = p.invoke(cli, ...gated, ...both, ...replacement, '--fix-feedback');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(p.read('.amw/edit'), /Preserve existing typography/);
+  assert.equal(existsSync(p.file('.amw/repair')), false);
+  assert.equal(p.report(result).entries.at(-1).attempt, 1);
+});
+
+test('opt-in retest repair receives only the failed measurement, rechecks all steps and retains both attempts', t => {
+  const p = measuredProject(t);
+  const result = p.invoke(cli, ...gated, ...both, ...replacement);
+  assert.equal(result.status, 0, result.stderr);
+  const report = p.report(result);
+  assert.deepEqual(report.entries.map(e => e.name),
+    ['Build', 'Tap', 'Display', 'Codex repair', 'Build', 'Tap', 'Display', 'AMW · Inspect build artifact']);
+  assert.equal(p.read('.amw/order'), 'Build Tap Build Tap ');
+  assert.deepEqual(report.retest.originalChecks, [1, 2]);
+  assert.equal(report.build.dirty, true);
+  const prompt = p.read('.amw/repair');
+  assert.match(prompt, /design.counter_text.*66 rows/);
+  assert.doesNotMatch(prompt, /Button under|Private alias|private passing|qa\.tap/);
+  assert.equal(existsSync(p.file('.amw/edit')), false);
+  assert.doesNotMatch(JSON.stringify(report), /Button under|Private alias/);
+  assert.equal(report.entries[2].gate.sha256, p.first.build.sha256);
+  assert.equal(report.entries[6].gate.sha256, report.build.sha256);
+  const record = [...new Workspace(report).records.values()][0];
+  const jobs = record.cockpit.tasks;
+  assert.match(jobs[2].summary, /首轮.*设计 0\/1/);
+  assert.doesNotMatch(jobs[2].summary, /#102/);
+  assert.match(jobs[6].summary, /#102.*修复后.*本轮新增.*设计 1\/1/);
+  assert.match(jobs[7].summary, /含未提交改动/);
+  assert.equal(record.readiness.readyForRelease, false);
+  for (const missingOrSame of [undefined, report.build.sha256]) {
+    const edited = structuredClone(report);
+    edited.entries[2].gate.sha256 = missingOrSame;
+    assert.throws(() => readReport(JSON.stringify(edited)), /Invalid/);
+  }
+});
+
+test('both flags request separate edits and never loop on a second failure or hand off the same failed file', t => {
+  for (const mode of ['repair', 'still failing', 'unchanged']) {
+    const p = measuredProject(t, mode);
+    const result = p.invoke(cli, ...gated, ...flags, '--fix-feedback');
+    assert.equal(result.status, mode === 'repair' ? 0 : 1, result.stderr);
+    const report = p.report(result);
+    assert.match(p.read('.amw/edit'), /Button under/);
+    assert.doesNotMatch(p.read('.amw/repair'), /Button under/);
+    assert.equal(report.entries.filter(e => e.kind === 'repair').length, 1);
+    assert.equal(p.read('.amw/order'), 'Build Tap Build Tap ');
+    if (mode !== 'repair') assert.equal(report.build, undefined);
+    if (mode === 'unchanged') assert.match(result.stderr, /identical to the failed gate/);
+  }
+});
+
+test('dirty checkouts, changes during checks and incomplete measurements cannot authorize retest repair', t => {
+  for (const mode of ['dirty start', 'dirty', 'missing evidence', 'wrong file']) {
+    const p = measuredProject(t, mode);
+    if (mode === 'dirty start') p.write('app.dat', 'local work');
+    const result = p.invoke(cli, ...gated, ...direct, ...replacement);
+    assert.equal(result.status, mode === 'dirty start' ? 2 : 1, result.stderr);
+    if (mode === 'dirty start') assert.equal(p.read('.amw/order'), '');
+    else assert.equal(p.report(result).build, undefined);
+    assert.equal(existsSync(p.file('.amw/repair')), false);
+  }
+});
+
+test('failed Codex transcripts stay in private logs', t => {
+  const p = measuredProject(t, 'model error');
+  const result = p.invoke(cli, ...gated, ...flags, '--fix-feedback');
+  assert.equal(result.status, 1);
+  assert.equal(p.report(result).entries.length, 1);
+  assert.match(result.stderr, /1-task\.log/);
+  assert.doesNotMatch(result.stdout + result.stderr, /Button under|Private alias/);
   assert.equal(p.read('.amw/order'), '');
 });

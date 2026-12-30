@@ -7,7 +7,7 @@
 
 Agentic DevFlow 按 YAML 在本地运行检查。检查失败时，可以让 Codex 尝试修复一次，再从头复跑整套检查。先在 Web 工作台体验一次退回和换包，再用 CLI 接入已有项目。
 
-**v0.4.0-dev.0** · 本地开发版 · macOS 和 Linux · 需要 Node.js 22 及以上和 Git · [已发布的预览版](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
+**v0.4.0-dev.1** · 本地开发版 · macOS 和 Linux · 需要 Node.js 22 及以上和 Git · [已发布的预览版](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
 
 ## 快速开始
 
@@ -47,6 +47,8 @@ npm run demo:retest
 ### 收到 QA 或设计反馈，直接复验
 
 [接入 CLI](docs/onboarding.md#中文操作指南) 后，在含 `amw.yaml` 的项目目录执行 `amw plan --report first/report.json --feedback qa.json --feedback design.json`。只收到一份退回意见时，保留对应的一个 `--feedback` 即可。核对私密意见、原清单和新增项后，[执行换包复验](docs/retest.md#中文操作指南)。该用法适用于当前开发版。
+
+如果工作流最后一步有 `gate`，可以在干净的 Git 工作区给 `run` 加上 [`--repair`](docs/retest.md#按实测结果修复)。确认应用问题后，Codex 尝试修复一次，再从头复跑。[Android 示例](docs/preflight.md#中文说明)同时检查按钮遮挡和计数文字大小，防止用缩小文字来挤出空间。
 
 ### 继续体验其他工作流
 

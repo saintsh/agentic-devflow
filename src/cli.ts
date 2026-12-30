@@ -21,7 +21,7 @@ const help = `Agentic DevFlow · amw
   amw run --repair                 Ask Codex for one repair, then recheck
   amw run --ticket ID --platform android --build 42 --artifact path/to/app.apk
   amw plan --retest request.json   Preview returned observations and the local checks
-  amw run --retest request.json --build 43 --artifact path/to/app.apk [--fix-feedback]
+  amw run --retest request.json --build 43 --artifact path/to/app.apk [--fix-feedback] [--repair]
   amw plan --report first.json --feedback qa.json [--feedback design.json]
   amw run --report first.json --feedback qa.json --build 43 --artifact path/to/app.apk
   amw verify-artifact --report path/to/report.json --artifact path/to/app.apk
@@ -31,6 +31,8 @@ init --dry-run prints YAML without writing files or running any project commands
 Build paths on run are relative to the workflow. Verification paths are relative to the shell.
 With plan or run, --report and one or two --feedback files merge returns in memory.
 Review the workflow and private notes with plan. Retest alone makes no model calls.
+On retest, --fix-feedback edits from notes first. --repair allows one edit after
+a measured gate failure on a clean checkout. Both flags allow up to two edits.
 --task, --repair and --fix-feedback can edit files and send context to Codex.`;
 
 async function main() {
@@ -94,9 +96,8 @@ async function main() {
     }
     retestInput = { report: values.report, feedback: values.feedback };
   }
-  if (retestInput !== undefined && (command === 'init' || values.retest?.trim() === '' ||
-      values.task || values.repair)) {
-    throw new Error('Retest with plan or run, without --task or --repair');
+  if (retestInput !== undefined && (command === 'init' || values.retest?.trim() === '' || values.task)) {
+    throw new Error('Retest with plan or run, without --task');
   }
   if (values['fix-feedback'] && (command !== 'run' || !retestInput)) {
     throw new Error('--fix-feedback requires run with --retest or --report and --feedback');

@@ -7,7 +7,7 @@
 
 Agentic DevFlow runs local checks from YAML, can ask Codex for one repair and repeats the original checks. Try the handoff in the Web Workbench, then run checks on your own project with the CLI.
 
-**v0.4.0-dev.0** · Development checkout for macOS and Linux · Node.js 22+ and Git · [Published preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
+**v0.4.0-dev.1** · Development checkout for macOS and Linux · Node.js 22+ and Git · [Published preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1)
 
 ## Quick start
 
@@ -47,6 +47,8 @@ Run the command printed next to `Tasks` to compare original and added checks in 
 ### Retest directly from QA or design feedback
 
 With the [linked CLI](docs/onboarding.md), run `amw plan --report first/report.json --feedback qa.json --feedback design.json` from a project with an `amw.yaml`. One feedback file is enough if it includes a return. Review the private notes, original steps and additional checks before [running the replacement](docs/retest.md#direct-retest). This option is available in the development checkout.
+
+For a [measured retest](docs/retest.md#optional-repair), add `--repair` to `run` on a clean checkout with a final gate. A confirmed failure can trigger one Codex edit and a full rerun. The [Android example](docs/preflight.md) checks that fixing button overlap also preserves readable counter text.
 
 ### Try another workflow
 

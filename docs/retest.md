@@ -29,6 +29,27 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 - `run` inherits the ticket and platform. Use a new build number and changed artifact. To request one Codex edit, see the clean revision rules below for `--fix-feedback`. This is opt-in.
 - Open the replacement report with `npm start -- --report path/to/report.json` from the DevFlow checkout. Search the task center for `本轮新增` to find additional checks. Earlier reports without scope information stay readable. Both roles need fresh review.
 
+### Optional repair
+
+The development CLI accepts these options with either input format. Review `plan`, your scripts and the selected device first. Model calls may send project context to Codex and modify local files. Keep logs and feedback private.
+
+| Options on `run` | When Codex edits | Conditions |
+| --- | --- | --- |
+| None | Never | Check your own candidate |
+| `--fix-feedback` | Once before checks, using returned roles and notes | Clean checkout of the original clean revision |
+| `--repair` | At most once after a measured failure, using failed checks only | Start clean with a final `gate`. A newer commit is fine |
+| Both | Up to one edit at each stage | Both conditions above |
+
+For example, if you already have a committed candidate, run the following from your trusted project. Replace the workflow, build number, paths and disposable emulator serial.
+
+```sh
+ANDROID_SERIAL=emulator-5554 amw run -f retest.yaml \
+  --report first/report.json --feedback qa.json --feedback design.json \
+  --build 103 --artifact app/build/outputs/apk/debug/app-debug.apk --repair
+```
+
+The gate must measure the selected artifact. Earlier failures, unavailable evidence or a package mismatch stop the run before repair. After a successful edit, **all steps run again**. A second failure ends the run. A passing retest requires different bytes from both the returned file and the failed attempt. Compare `gate-1/` and `gate-2/` next to the report. Inspect the diff, including test integrity, and rebuild the reviewed commit without either option. QA and design still decide on the new file. A changed digest alone cannot prove a code fix.
+
 ## Retest with a saved request
 
 For v0.3 or a portable review request, use the following steps. Keep `--retest` separate from `--report` and `--feedback`.
@@ -45,7 +66,7 @@ The two routes produce the same request for the same input. You need at least on
 
 ### 2. Inspect the scope and run the replacement
 
-Use a trusted local workflow. Replace the example paths below with your own. The Android example assumes a return from [the original counter workflow](../examples/android/amw.yaml) and a later fix. Its [extended workflow](../examples/android/retest.yaml) retains the original tap test and adds the five [preflight checks](preflight.md). It installs the sample app and temporarily changes a disposable API 36 emulator's display settings. Follow the [Android setup](../examples/android/README.md).
+Use a trusted local workflow. Replace the example paths below with your own. The Android example assumes a return from [the original counter workflow](../examples/android/amw.yaml) and a later fix. Its [extended workflow](../examples/android/retest.yaml) retains the original tap test and adds the six [preflight checks](preflight.md). It installs the sample app and temporarily changes a disposable API 36 emulator's display settings. Follow the [Android setup](../examples/android/README.md).
 
 ```sh
 node dist/cli.js plan -f examples/android/retest.yaml --retest amw-retest.json
@@ -55,7 +76,7 @@ ANDROID_SERIAL=emulator-5554 node dist/cli.js run -f examples/android/retest.yam
 
 - `plan` prints private observations and the local commands. All executable commands come from local YAML. Inspect the scripts as well. DevFlow compares the workflow name, the original check names in order and mandatory gate IDs. Additional checks are allowed. Matching labels cannot establish identical commands or behavior.
 - `run` inherits ticket and platform. The request path is relative to the terminal. The artifact path is relative to the YAML. A failed step, wrong ticket, reused build number or unchanged artifact blocks handoff. A different file still needs review.
-- For a developer-authored fix, use the command as shown. For **one optional Codex edit** add `--fix-feedback` to `run` on a clean checkout of the original clean revision. Use a trusted task after inspecting it. Only returned roles and notes are supplied as feedback data. Codex can read workspace files and send context to its service. Review the diff, then rebuild from a reviewed commit for a clean handoff. Do not combine `--retest` with `--task` or `--repair`.
+- For a developer-authored fix, use the command as shown. For **one optional Codex edit** add `--fix-feedback` to `run` on a clean checkout of the original clean revision. Use a trusted task after inspecting it. Only returned roles and notes are supplied as feedback data. Codex can read workspace files and send context to its service. Review the diff, then rebuild from a reviewed commit for a clean handoff. Retest excludes `--task`. See [optional repair](#optional-repair) for a gated rerun.
 
 ### 3. Hand back the result
 
@@ -89,14 +110,29 @@ amw run --report first/report.json --feedback qa.json --feedback design.json \
 - `run` 沿用需求与平台，要求新包号及不同的文件内容。需要额外检查时，两条命令都加上 `-f` 指定扩展后的工作流。默认不调用模型。可选的 `--fix-feedback` 仍要求原包和当前检出均为同一干净提交。
 - 在 DevFlow 源码根目录运行 `npm start -- --report 新报告路径`。任务中心可搜索「本轮新增」，查看退回角色、原包号和分角色检查通过数。旧报告未记录范围时不推断。检查通过仍需人工复验。
 
+### 按实测结果修复
+
+开发版对直接反馈和独立任务都支持下列选项。先核对 `plan`、本地脚本和所选设备。模型调用可能发送项目上下文、修改本地文件。请妥善保管意见和日志。
+
+| `run` 选项 | Codex 何时修改 | 运行条件 |
+| --- | --- | --- |
+| 无 | 不调用模型 | 复验已有改动 |
+| `--fix-feedback` | 检查前根据退回角色和意见修改一次 | 首包来自干净提交，当前检出同一提交且工作区干净 |
+| `--repair` | 检查发现可复现的测量失败后，最多修改一次，提示中只列失败项 | 从干净工作区启动，末步声明 `gate`，可使用已提交的新候选版本 |
+| 两项同时使用 | 每个阶段至多一次，合计最多两次 | 同时满足上述条件 |
+
+已有候选提交时可参考[上方命令](#optional-repair)，换成自己的路径、包号和专用模拟器序列号。前置步骤失败、测量不完整、测试文件与交付文件不符时，停止执行。修复成功后**从第一步完整重跑**，再次失败即停止。交付文件必须同时区别于退回包和本次测量失败的文件。可在报告旁对照 `gate-1/`、`gate-2/` 中的两轮证据。
+
+先检查代码差异及测试完整性。确认改动后，在干净提交上去掉两个选项重新构建，交给 QA 和设计重新验收。文件摘要变化只能说明字节不同，仍需复核实际行为。
+
 ### 使用独立复验任务
 
 v0.3 和需要单独交接任务文件的场景可沿用以下步骤。`--retest` 与直接复验参数互斥。
 
 1. **导出任务。** 在已绑定构建的「构建验收」中合并当前反馈，点击「导出复验任务」。也可运行 `npm run retest -- first/report.json qa.json design.json`，使用一份或两份单包反馈。至少一方退回即可生成，重复的同一份意见仅算一次。不同包或同一角色的冲突结论会被拒绝。后续又有退回时，合并后重新导出。
 2. **检查需求和范围。** 使用 `node dist/cli.js plan -f examples/android/retest.yaml --retest amw-retest.json`。这会在终端打印私密意见和本地命令，不执行工作流。保留原工作流名称、检查名称和顺序，以及原必测 ID。允许追加回归检查。名称不能证明测试逻辑等价，请复核脚本。
-3. **完成修复并换包。** 参考上方 Android 命令。示例保留原点击检查，再补充五项交互和布局检查，需要[专用模拟器](preflight.md#中文说明)。任务文件相对终端当前目录，安装包相对 YAML 目录。需求和平台自动沿用。换新编号却沿用原文件、检查失败或选错需求都会阻止交付。
-4. **按需使用 Codex。** 默认只复验自己的改动。在退回时对应的干净 Git 提交上，可给 `run` 追加 `--fix-feedback` 请求一次修改。原构建和当前副本均需无未提交改动。该模式不能组合 `--task` 或 `--repair`。先检查意见中的业务信息和外部指令，再复核代理改动。正式交付前建议从已审查的干净提交重新构建。
+3. **完成修复并换包。** 参考上方 Android 命令。示例保留原点击检查，再补充六项交互和显示检查，需要[专用模拟器](preflight.md#中文说明)。任务文件相对终端当前目录，安装包相对 YAML 目录。需求和平台自动沿用。换新编号却沿用原文件、检查失败或选错需求都会阻止交付。
+4. **按需使用 Codex。** 默认只复验自己的改动。在退回时对应的干净 Git 提交上，可给 `run` 追加 `--fix-feedback` 请求一次修改。原构建和当前副本均需无未提交改动。复验不能与 `--task` 组合。可按[实测结果修复](#按实测结果修复)。先检查意见中的业务信息和外部指令，再复核代理改动。正式交付前建议从已审查的干净提交重新构建。
 5. **复核原问题。** `npm run workbench:offline -- next/report.json` 生成不含原退回意见的离线页。在命令末尾附加原始 `amw-retest.json`，会比对任务摘要和上一包身份，匹配后在页面里附上私密意见。请避免改动原文件或调整 JSON 字段顺序。新包的 QA 与设计均重新待验，旧结论只留在历史。没有旧记录的浏览器无法判断是否还有未收到的反馈。
 
 复验任务包含原构建信息、检查范围和退回意见，不带通过意见、代号或工时字段。自由文本可能包含敏感内容，请检查后再分享。报告与任务文件都可被编辑，不能代替正式签收。

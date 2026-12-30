@@ -1,4 +1,4 @@
-# Agentic DevFlow v0.4.0-dev.0
+# Agentic DevFlow v0.4.0-dev.1
 
 The [published v0.3 preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.3.0-preview.1) supports saved requests. This development checkout adds [direct feedback retests](retest.md#direct-retest).
 
@@ -25,7 +25,7 @@ The [first preview](https://github.com/saintsh/agentic-devflow/releases/tag/v0.1
 - Run `node dist/cli.js --version` after installation. Use `amw --version` after linking. `amw init` defaults to Android. `amw init --template node` uses the project's existing `npm test` script.
 - `amw plan` validates YAML without executing commands. Use a unique step name and an argument array with the executable first. Step timeouts default to 600 seconds and accept 1–86400. CLI exit codes are 0 for success, 1 for a failed run or file mismatch, and 2 for setup or input errors.
 - `amw run --task "Handle an empty cart"` requests an edit before checks. Add `--repair` to allow one repair and a full rerun. In a gated workflow, only a complete set of measurements indicating an app failure can trigger repair. Timeouts, cancellation, setup errors and missing evidence stop the flow.
-- `amw plan --retest amw-retest.json` prints private return observations and local checks. `amw run --retest amw-retest.json --build 102 --artifact path/to/file` checks your own edit. Add `--fix-feedback` on a clean checkout of the original clean revision to request a single feedback-based edit. Retest mode excludes `--task` and `--repair`.
+- `amw plan --retest amw-retest.json` prints private return observations and local checks. `amw run --retest amw-retest.json --build 102 --artifact path/to/file` checks your own edit. Add `--fix-feedback` on a clean checkout of the original clean revision to request a single feedback-based edit. Retest excludes `--task`. With a final gate, [`--repair`](retest.md#optional-repair) can also request one measured repair on a clean checkout.
 - The viewer reads one snapshot at a time. Reopen it after a run finishes. The limit is 1 MiB and 2,000 entries. It never opens linked logs. Set `AMW_PORT=0` for a free local port. Offline review data lives only in the tab. Export it before closing.
 
 ## Limits and data handling
@@ -42,8 +42,8 @@ Use trusted workflows only. Codex options can send project context, returned obs
 
 在源码目录执行 `npm ci` 和 `npm run demo:retest`，用 Chromium 内核浏览器打开打印的 HTML。需要 Node.js 22 及以上和 Git。示例会真实执行检查，使用模拟 QA 意见和已知修复，不调用模型或设备。
 
-- **提测与复验。** [构建验收](build-review.md#中文操作指南)关联具体提交和交付文件。[提测前检查](preflight.md#中文说明)覆盖五项 Android 交互和布局规则。[退回复验](retest.md#中文操作指南)保留原必测项，拦截文件内容未变的换包。[团队试用](team-pilot.md#中文操作指南)单独比较人工交接时间。
+- **提测与复验。** [构建验收](build-review.md#中文操作指南)关联具体提交和交付文件。[提测前检查](preflight.md#中文说明)覆盖六项 Android 交互和显示规则。[退回复验](retest.md#中文操作指南)保留原必测项，拦截文件内容未变的换包。[团队试用](team-pilot.md#中文操作指南)单独比较人工交接时间。
 - **兼容升级。** 继续使用 `amw`、`amw.yaml`、`.amw/runs/`、`AMW_*` 和原有离线文件名。执行 `node dist/cli.js --version` 核对当前版本。旧报告仍可读，缺少构建身份时需要重新运行并指定交付参数。
 - **命令语义。** 步骤名不能重复，命令以参数数组表示。超时默认 600 秒，可设为 1 至 86400 秒。退出码 0 表示成功，1 表示检查失败或文件不匹配，2 表示输入或环境错误。
-- **可选的 Codex 操作。** `--task` 可在检查前修改代码，`--repair` 允许一次失败后修复并从头复验。带 `gate` 的工作流只有测量完整且确认应用问题才会请求修复。退回任务默认只复验现有改动，显式加 `--fix-feedback` 才会根据意见修改一次，不能和前两项组合。
+- **可选的 Codex 操作。** `--task` 可在检查前修改代码，`--repair` 允许一次失败后修复并从头复验。带 `gate` 的工作流只有测量完整且确认应用问题才会请求修复。退回任务默认只复验现有改动，显式加 `--fix-feedback` 才会根据意见修改一次，不能与 `--task` 组合。使用干净的 Git 工作区和末步 `gate` 时，可另加 [`--repair`](retest.md#按实测结果修复)，根据失败测量再修改一次。
 - **数据与边界。** 工作台单次读取一份快照，报告上限 1 MiB 和 2,000 条记录。重新打开可查看最新结果。离线意见请在关闭前导出。代理可能将项目上下文、退回意见或普通失败输出的末尾 4,000 个字符发送到模型服务。共享前检查敏感内容。模拟结果不代表人工签收或实际节省的工时。

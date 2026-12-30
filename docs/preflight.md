@@ -22,6 +22,9 @@ The adapter installs or replaces `dev.amw.counter` from the Gradle output and le
 | `qa.rotation` | The count survives portrait and return to landscape | 横屏转竖屏再转回，计数不变 |
 | `design.title` | Title top ≥ status bar bottom | 标题上沿不侵入状态栏 |
 | `design.button` | Button bottom ≤ navigation bar top | 按钮下沿不侵入导航栏 |
+| `design.counter_text` | At least 95 rows of light counter text in landscape, both initially and after rotation | 初始横屏和旋转返回后，浅色计数文字均占至少 95 行像素 |
+
+This sample uses a fixed 1280 × 480 frame at 320 dpi. On the reference API 36 emulator, the 52 sp counter fills 105 and 104 pixel rows. A compact 26 sp version fits between the bars but fills only 66 and 65. The example allows roughly 10% variation. For each state, it reads an extra raw RGBA/RGBX frame and counts rows with at least four near-white pixels (all RGB channels ≥ 220) inside the counter's UI bounds. Unsupported frames or no measurable text stop the run. Calibrate for your own font, colors and device. This heuristic cannot certify accessibility or infer the actual font size.
 
 Open the printed `report.json` in Workbench or run `npm run workbench:offline -- path/to/report.json`. This writes a separate, private HTML snapshot in `.amw/`. It includes measurements and labels. Screenshots and logs stay beside the run. The regular offline demo still works without a report path. Passing these rules does not grant human approval or establish visual quality across devices.
 
@@ -66,7 +69,9 @@ No agent runs by default. For a gated workflow, `--repair` requests at most one 
 
 先在可信 Git 工作副本执行 `npm ci`，按[环境说明](../examples/android/README.md)准备 Android SDK、JDK 17、Gradle 和独立的 API 36 模拟器。解锁，切换到英文和手势导航，保证上下系统栏可见。用 `adb devices` 查到序列号，替换本文开头命令中的示例值。
 
-工作流依次执行单元测试、构建和设备检查。设备检查会安装或覆盖 `dev.amw.counter`，将横屏设为 640 × 240 dp，字体放大到 200%。脚本会尝试恢复分辨率、密度、字号和旋转，保留调试应用。若意外中断，请检查设置或弃用这台临时模拟器。示例只覆盖表中的五项规则，其他应用、语言、分包安装和设备需适配脚本。人工验收仍由团队完成。
+工作流依次执行单元测试、构建和设备检查。设备检查会安装或覆盖 `dev.amw.counter`，将横屏设为 640 × 240 dp，字体放大到 200%。脚本会尝试恢复分辨率、密度、字号和旋转，保留调试应用。若意外中断，请检查设置或弃用这台临时模拟器。示例只覆盖表中的六项规则，其他应用、语言、分包安装和设备需适配脚本。人工验收仍由团队完成。
+
+**如何判断文字过小**。在固定的 1280 × 480、320 dpi 环境中，52 sp 的计数文字在初始横屏和旋转返回后分别占 105、104 行。缩至 26 sp 后按钮仍可见，但文字只占 66、65 行。示例保留约 10% 的浮动空间，将下限定为 95 行。脚本额外读取两帧 RGBA 或 RGBX 原始画面，在计数控件边界内统计含至少 4 个近白像素的行数，RGB 各通道均须达到 220。画面格式不支持或无法定位浅色文字时，停止运行。此方法不能推断精确字号或代替无障碍评审，换字体、配色或设备需重新校准。
 
 **接入自己的项目**时，在 YAML 最后一步声明 `gate`。参考上方示例，让测试程序一次收齐各项结果，写入 `$AMW_GATE_DIR/result.json`。文件上限 64 KiB，声明 1 至 32 个互不重复的 `qa.` 或 `design.` 检查 ID，每个 ID 恰好返回一次。`detail` 为非空单行，最多 240 个 UTF-16 码元，避免敏感信息。
 

@@ -133,6 +133,11 @@ export function readReport(text) {
     const next = report.build;
     requireValid(next && prior.ticket === next.ticket && prior.platform === next.platform &&
       prior.number !== next.number && prior.id !== next.id && prior.sha256 !== next.sha256);
+    if (phase === 2) {
+      // A repaired retest needs both the rejected measurement and a different, verified file.
+      requireValid(gates.length === 2 && gates[0].status === 'failed' && gates[0].gate.sha256 &&
+        gates[0].gate.sha256 !== next.sha256);
+    }
     requireValid(typeof from.startedAt === 'string' && Number.isFinite(Date.parse(from.startedAt)) &&
       new Date(from.startedAt).toISOString() === from.startedAt && from.startedAt < startedAt);
     requireValid(Array.isArray(roles) && roles.length >= 1 && roles.length <= 2 &&

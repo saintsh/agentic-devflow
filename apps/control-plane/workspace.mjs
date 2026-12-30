@@ -135,6 +135,7 @@ function fromReport(report) {
   const ticket = build?.ticket ?? 'LOCAL';
   const number = build ? ' · #' + build.number : '';
   const last = entries.at(-1);
+  const replayed = retest && last.attempt === 2;
   const original = retest?.originalChecks && new Set(retest.originalChecks);
   const returned = retest?.roles.map(role => role === 'qa' ? 'QA' : '设计').join('、');
   function scope(step) {
@@ -161,7 +162,9 @@ function fromReport(report) {
     createdAt: startedAt, actor: 'local', executor: 'DevFlow', owner: 'DevFlow CLI',
     verifier: 'CLI', approver: '未签收', status: step.status === 'passed' ? 'completed' :
       step.status === 'cancelled' ? 'cancelled' : 'failed',
-    summary: [step.status, step.durationMs + ' ms', build && build.platform + number,
+    summary: [step.status, step.durationMs + ' ms',
+      replayed && step.attempt === 1 ? '首轮' : build && build.platform + number,
+      replayed && step.attempt === 2 && '修复后', step === last && build?.dirty && '含未提交改动',
       retest && '复验自 #' + retest.from.number, returned && returned + ' 退回', scope(step), gateSummary(step.gate),
     ].filter(Boolean).join(' · '),
     ...(step.kind === 'check' && { inputHash: String(step.check) })
