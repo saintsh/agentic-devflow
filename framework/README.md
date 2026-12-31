@@ -1,35 +1,72 @@
-# ClientAgentOS · Mobile engineering framework
+# ClientAgentOS · Agentic DevFlow Full Framework
 
-[简体中文](README.zh-CN.md) · [Configuration](agentic.config.example.yaml) · [Native adapter](config/README.md) · [Data handling](SECURITY.md)
+[← Back to Repository Overview](../README.md) · [简体中文](README.zh-CN.md) · [Configuration](agentic.config.example.yaml) · [Native Adapter](config/README.md) · [Security & Data](SECURITY.md)
 
-Track requirements, changes, QA returns and design reviews against a specific candidate. The original Chinese [Web Workbench](apps/web-workbench/src/App.tsx) uses a [local control plane](apps/control-plane), [SQLite task queue](packages/durable-engine) and [verification engine](packages/verifier-engine). This workspace can run independently of the root DevFlow CLI.
+> **Workspace version `0.1.0-alpha.0`** (part of `v0.5.0-preview.1`) · Runs independently of the root DevFlow CLI (`0.4.1-preview.1`) with its own SQLite database (`.agentic-os/state.sqlite`). Both entry points default to port `4310` — use `AOS_PORT` if running alongside the root preview.
 
-## Run locally
+This workspace contains the full AI-Native engineering workbench: the original Chinese [Web Workbench](apps/web-workbench/src/App.tsx), [local control plane](apps/control-plane), [SQLite durable workflow engine](packages/durable-engine), [independent verifier & visual critic](packages/verifier-engine), [headless CLI drivers](packages/cli-drivers), [MCP server & connectors](packages/platform-mcp-server), [release guardian](packages/release-guardian), [KMP Inspector SDK](sdks/kmp-inspector-sdk), and a standalone [KMP showcase app](examples/kmp-showcase-app).
 
-Use Node.js 24, Git and pnpm 12.29.0 on macOS or Linux. Run from the directory containing this README.
+---
+
+## Run Locally
+
+Requires **macOS or Linux**, **Git**, **Node.js 24**, and **pnpm 12.29.0** (run from this `framework/` directory):
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-Open the [inbox](http://127.0.0.1:4310/inbox) and search for `REQ-CHECKOUT`. Close BUG-201, then return UI-101 with a review comment. A replacement candidate reopens review. The exercise uses sample data and simulated edits. The database, server and workflow transitions are real. No reviewer identities, build credentials or production approval are supplied.
+Open [http://127.0.0.1:4310/inbox](http://127.0.0.1:4310/inbox) and search `REQ-CHECKOUT`:
+1. Open **BUG-201**, check the candidate ID, and close the sample retest.
+2. Open **UI-101**, enter a design walkthrough comment, and click **退回并自动修复** (Return & Auto-Fix).
+3. Observe how generating a replacement candidate automatically reopens **BUG-201** while keeping the old build's decision in history.
+4. Restart with `pnpm workbench` to confirm SQLite persistence across restarts.
 
-After building, run `pnpm workbench` to resume your database. Choose another port with `AOS_PORT=4320 pnpm workbench`. Use `AOS_SEED_DEMO=0` with a fresh database to start empty. Use `pnpm preview` for a temporary example database that is removed on normal shutdown. Keep the port local. Stop with Ctrl+C.
+### Database & Port Options
+- **Resume existing database:** `pnpm workbench` (after building; stores state in `.agentic-os/state.sqlite`)
+- **Start with an empty database:** `AOS_SEED_DEMO=0 pnpm workbench` (does not erase an existing database)
+- **Disposable rehearsal:** `pnpm preview` (temporary database removed on Ctrl+C; restricts live execution)
+- **Custom port:** `AOS_PORT=4320 pnpm workbench` (bind locally only; never expose to the public internet)
 
-## Try a workflow
+---
+
+## Try Workflows & Connect Your Repository
+
+Run the local doctor, KMP contract check, and mock bug-fix workflow (requires **JDK 21** for Gradle checks):
 
 ```sh
+pnpm aos doctor
 pnpm validate:kmp
 pnpm aos run bug-fix --fixture examples/kmp-showcase-app/fixtures/bug-repro-bundle.json --driver mock
 pnpm aos list
 ```
 
-Use a local copy of the [configuration](agentic.config.example.yaml) named `agentic.config.yaml` for your own repository. Set the project, target platforms, driver choices and separate storage paths. Relative paths resolve from the working directory. The server also accepts `AOS_CONFIG`. Use `--config` with the CLI. Live execution requires an authorized [CLI driver](packages/cli-drivers), approved modules, a suitable toolchain and review of the proposed changes. Optional enterprise, device and release flows require separate setup.
+To connect your own repository:
+1. Copy [`agentic.config.example.yaml`](agentic.config.example.yaml) to a local `agentic.config.yaml` and configure `project.repo_root`, `project.targets`, and separate `storage` paths (`AOS_CONFIG` sets the server config path; `--config` sets it for `pnpm aos`).
+2. Authorize your preferred CLI driver (**Codex CLI**, **Claude Code**, **Gemini CLI**, **Cursor Agent**, or **Antigravity**) and register allowed module paths with `AOS_APPROVED_MODULES`.
+3. Select the driver and enable live JVM verification in Workbench Settings. Review every diff and test result before committing.
 
-## Reproduce the checks
+> **Current KMP module note:** In `v0.5.0-preview.1`, the full framework's KMP plan and execution default to `:shared:jvmTest`. Dynamic module selection (matching the root CLI's auto-detector) is planned for the next preview.
 
-Install JDK 21 and build first. Gradle needs a cache or network access. The worktree regression test uses an isolated Git project and a mock driver to produce a patch, then runs Kotlin tests before and after the edit. A device SDK check may be skipped without Xcode.
+---
+
+## Module Map
+
+| Area | Packages / Apps | Boundary |
+| :--- | :--- | :--- |
+| Multi-role UI & control plane | [`apps/web-workbench`](apps/web-workbench) · [`apps/control-plane`](apps/control-plane) | Default demo uses synthetic data & mock edits; SQLite and queue run for real |
+| Durable workflows & memory | [`packages/durable-engine`](packages/durable-engine) · [`packages/context-memory`](packages/context-memory) | Local SQLite; role switcher is a view filter, not user authentication |
+| Coding CLI & MCP layer | [`packages/cli-drivers`](packages/cli-drivers) · [`packages/platform-mcp-server`](packages/platform-mcp-server) · [`packages/mcp-connectors`](packages/mcp-connectors) | Bring your own authorized CLI; cross-CLI fallback is experimental & unit-tested |
+| KMP verification & visual/anti-hack gates | [`packages/verifier-engine`](packages/verifier-engine) · [`packages/stack-packs/kmp-ohos`](packages/stack-packs/kmp-ohos) · [`examples/kmp-showcase-app`](examples/kmp-showcase-app) | Static contracts, JVM regression, platform builds, and device checks are tracked separately |
+| Release gates & macOS runner | [`packages/release-guardian`](packages/release-guardian) · [`apps/macos-runner-agent`](apps/macos-runner-agent) | Requires baseline metrics, signing, and device evidence; no production auto-publish |
+| Repro capture & enterprise integration | [`sdks/kmp-inspector-sdk`](sdks/kmp-inspector-sdk) · [`packages/enterprise-adapter-template`](packages/enterprise-adapter-template) · [`packages/core-types`](packages/core-types) | Integrate per project; auth, storage, and org tools require local wiring |
+
+---
+
+## Reproduce the Full Verification Suite
+
+Requires **JDK 21**, **Git**, and Gradle dependency access or cache (macOS/Xcode needed for iOS simulator checks):
 
 ```sh
 pnpm build
@@ -40,4 +77,8 @@ npm run browser --prefix tests/browser
 pnpm run test:ui
 ```
 
-The [KMP project](examples/kmp-showcase-app) includes a JVM suite and optional Android target. With Android SDK 35 and `ANDROID_HOME` configured, run `./gradlew :shared:jvmTest -PenableAndroidApp=true :androidApp:assembleDebug` from the example. Each platform needs its own build and device evidence. A passing check alone cannot approve a release.
+With **Android SDK 35** and `ANDROID_HOME` configured, build and test the example from `examples/kmp-showcase-app`:
+
+```sh
+./gradlew :shared:jvmTest -PenableAndroidApp=true :androidApp:assembleDebug
+```
