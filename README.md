@@ -192,17 +192,7 @@ git remote set-url origin https://github.com/saintsh/agentic-devflow.git
 
 ## Architecture & Repository Map
 
-```mermaid
-flowchart LR
-  Roles["PM · Design · QA · R&amp;D"] --> WB["Multi-Role Web Workbench &amp; CLI"]
-  WB --> CP["Control Plane &amp; Durable Workflow Engine (SQLite)"]
-  CP --> Drivers["CLI Drivers (Codex · Claude · Gemini · Cursor · Agy)"]
-  Drivers --> Sandbox["Isolated Git Worktree Sandbox"]
-  Sandbox --> Verify["Independent Verifier (Tests · Visual Critic · Device Gate · Anti-Hack)"]
-  Verify -->|"Failed: feed structured diagnostics back"| Drivers
-  Verify -->|"Passed: evaluate L1-L5 autonomy"| Candidate["Candidate Build &amp; Release Guardian"]
-  Candidate -->|"Review, L2 escalation, or human release gate"| Roles
-```
+![Agentic DevFlow and ClientAgentOS 4-layer system architecture: Multi-Role Surface, Control Plane and Durable SQLite Engine, Decoupled Agent Execution and Independent Verification Loop, and L1-L5 Guarded Autonomy](docs/architecture.png)
 
 | Path | Role |
 | :--- | :--- |

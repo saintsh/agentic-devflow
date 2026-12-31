@@ -192,17 +192,7 @@ git remote set-url origin https://github.com/saintsh/agentic-devflow.git
 
 ## 架构与代码导览
 
-```mermaid
-flowchart LR
-  Roles["产品 · 设计 · QA · 研发"] --> WB["多角色 Web 工作台 &amp; 独立 CLI"]
-  WB --> CP["控制面 &amp; 持久化工作流引擎 (SQLite)"]
-  CP --> Drivers["CLI 驱动层 (Codex · Claude · Gemini · Cursor · Agy)"]
-  Drivers --> Sandbox["隔离 Git Worktree 沙箱"]
-  Sandbox --> Verify["独立验证器 (测试 · 视觉双引擎 · 设备门禁 · Anti-Hack)"]
-  Verify -->|"验证失败：反馈结构化诊断"| Drivers
-  Verify -->|"验证通过：评估 L1-L5 自治"| Candidate["候选版本 &amp; 发布守卫"]
-  Candidate -->|"复测、L2 升级或人工发布审批"| Roles
-```
+![Agentic DevFlow 与 ClientAgentOS 四层系统架构图：多角色协作入口、控制面与持久化编排核心、执行与验收解耦闭环、L1-L5 风险分级自治与交付分流](docs/architecture.zh-CN.png)
 
 | 路径 | 职责 |
 | :--- | :--- |
